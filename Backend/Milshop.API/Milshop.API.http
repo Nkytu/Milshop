@@ -1,0 +1,57 @@
+@Milshop.API_HostAddress = http://localhost:5010
+
+### Registrar novo usuário
+POST {{Milshop.API_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "usuario@teste.com",
+  "password": "123456",
+  "nomeUsuario": "João Silva",
+  "cpf": "123.456.789-00",
+  "dataNascimento": "1990-01-01",
+  "sexo": "Masculino",
+  "telefone": "(11) 99999-9999",
+  "contatoOpcional": "",
+  "cep": "01001-000",
+  "rua": "Rua Exemplo",
+  "numeroResidencia": "123",
+  "bairro": "Centro",
+  "complemento": "Apto 1"
+}
+
+### Login
+POST {{Milshop.API_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "usuario@teste.com",
+  "password": "123456"
+}
+
+### Obter perfil do usuário logado (substituir TOKEN pelo token recebido no login)
+GET {{Milshop.API_HostAddress}}/api/usuario/me
+Authorization: Bearer TOKEN
+
+### Atualizar perfil
+PUT {{Milshop.API_HostAddress}}/api/usuario/me
+Content-Type: application/json
+Authorization: Bearer TOKEN
+
+{
+  "nomeUsuario": "João Silva Atualizado",
+  "cpf": "123.456.789-00",
+  "dataNascimento": "1990-01-01",
+  "sexo": "Masculino",
+  "telefone": "(11) 98888-8888",
+  "contatoOpcional": "(11) 97777-7777",
+  "cep": "01002-000",
+  "rua": "Rua Nova",
+  "numeroResidencia": "456",
+  "bairro": "Jardim",
+  "complemento": "Casa"
+}
+
+### Listar todos os usuários
+GET {{Milshop.API_HostAddress}}/api/usuario
+Authorization: Bearer TOKEN
