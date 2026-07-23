@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Milshop - Login / Cadastro</title>
+<title>Milshop - Login</title>
 <style>
 :root {
     --primary: #7c3aed;
@@ -162,6 +162,17 @@ h1 {
     color: #fff;
 }
 
+.top-link {
+    display: block;
+    text-align: center;
+    margin-bottom: 1rem;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+}
+
+.top-link:hover { color: var(--primary); }
+
 .hidden { display: none; }
 
 .result {
@@ -222,10 +233,11 @@ h1 {
 <div class="container">
     <h1>Milshop</h1>
     <p class="subtitle">Painel de autenticação</p>
+    <a href="home.html" class="top-link">&larr; Voltar para home</a>
 
     <div class="card">
         <div class="tabs">
-            <button class="tab active" data-tab="login">Entrar</button>
+            <button class="tab active" data-tab="login">Login</button>
             <button class="tab" data-tab="register">Cadastrar</button>
         </div>
 
@@ -262,15 +274,6 @@ h1 {
                 </button>
             </div>
 
-            <div class="divider">ou entre com senha</div>
-
-            <form onsubmit="return handleLogin(event)">
-                <div class="form-group">
-                    <label for="loginPassword">Senha</label>
-                    <input type="password" id="loginPassword" placeholder="Sua senha">
-                </div>
-                <button type="submit" class="btn" id="btnLogin">Entrar com senha</button>
-            </form>
         </div>
 
         <!-- REGISTER -->
@@ -281,12 +284,12 @@ h1 {
                     <input type="email" id="regEmail" required placeholder="seu@email.com">
                 </div>
                 <div class="full form-group">
-                    <label for="regPassword">Senha *</label>
-                    <input type="password" id="regPassword" required minlength="6" placeholder="Mínimo 6 caracteres, pelo menos 1 dígito">
+                    <label for="regNome">Nome*</label>
+                    <input type="text" id="regNome" required placeholder="Seu nome">
                 </div>
                 <div class="full form-group">
-                    <label for="regNome">Nome completo *</label>
-                    <input type="text" id="regNome" required placeholder="Seu nome">
+                    <label for="regUser">User</label>
+                    <input type="text" id="regUser" required placeholder="Seu nome de usuário">
                 </div>
                 <div class="form-group">
                     <label for="regCPF">CPF</label>
@@ -294,7 +297,7 @@ h1 {
                 </div>
                 <div class="form-group">
                     <label for="regDataNasc">Data de nascimento</label>
-                    <input type="date" id="regDataNasc">
+                    <input type="text" id="regDataNasc" placeholder="dd/mm/aaaa" maxlength="10" inputmode="numeric">
                 </div>
                 <div class="form-group">
                     <label for="regSexo">Sexo</label>
@@ -355,6 +358,11 @@ document.querySelectorAll('.tab').forEach(tab => {
         backToEmail();
     });
 });
+
+function onAuthSuccess(data) {
+    localStorage.setItem('jwt', data.token);
+    window.location.href = 'home.html';
+}
 
 function showResult(data, isError) {
     const el = document.getElementById('result');
@@ -418,36 +426,11 @@ async function loginWithToken(e) {
             body: JSON.stringify({ email, token })
         });
         const data = await res.json();
-        res.ok ? showResult(data, false) : showResult(data, true);
+        res.ok ? onAuthSuccess(data) : showResult(data, true);
     } catch (err) {
         showResult({ message: 'Erro de conexão: ' + err.message }, true);
     } finally {
         btn.disabled = false; btn.textContent = 'Entrar';
-    }
-    return false;
-}
-
-// === LOGIN COM SENHA ===
-async function handleLogin(e) {
-    e.preventDefault();
-    const btn = document.getElementById('btnLogin');
-    btn.disabled = true; btn.textContent = 'Entrando...';
-
-    try {
-        const res = await fetch(API + '/Auth/login', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                email: document.getElementById('loginEmail').value,
-                password: document.getElementById('loginPassword').value
-            })
-        });
-        const data = await res.json();
-        res.ok ? showResult(data, false) : showResult(data, true);
-    } catch (err) {
-        showResult({ message: 'Erro de conexão: ' + err.message }, true);
-    } finally {
-        btn.disabled = false; btn.textContent = 'Entrar com senha';
     }
     return false;
 }
@@ -466,7 +449,7 @@ async function handleRegister(e) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 email: val('regEmail'),
-                password: val('regPassword'),
+                userName: val('regUser'),
                 nomeUsuario: val('regNome'),
                 cpf: val('regCPF'),
                 dataNascimento: val('regDataNasc'),
@@ -481,7 +464,7 @@ async function handleRegister(e) {
             })
         });
         const data = await res.json();
-        res.ok ? showResult(data, false) : showResult(data, true);
+        res.ok ? onAuthSuccess(data) : showResult(data, true);
     } catch (err) {
         showResult({ message: 'Erro de conexão: ' + err.message }, true);
     } finally {
@@ -489,6 +472,14 @@ async function handleRegister(e) {
     }
     return false;
 }
+
+// Date mask: dd/mm/aaaa
+document.getElementById('regDataNasc').addEventListener('input', function () {
+    let value = this.value.replace(/\D/g, '');
+    if (value.length > 2) value = value.slice(0, 2) + '/' + value.slice(2);
+    if (value.length > 5) value = value.slice(0, 5) + '/' + value.slice(5, 9);
+    this.value = value;
+});
 
 // Auto-submit token when 6 digits entered
 document.getElementById('loginToken').addEventListener('input', function() {

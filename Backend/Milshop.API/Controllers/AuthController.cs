@@ -14,20 +14,17 @@ namespace Milshop.API.Controllers;
 public class AuthController : ControllerBase
 {
     private readonly UserManager<Usuario> _userManager;
-    private readonly SignInManager<Usuario> _signInManager;
     private readonly IConfiguration _configuration;
     private readonly ITokenService _tokenService;
     private readonly IEmailService _emailService;
 
     public AuthController(
         UserManager<Usuario> userManager,
-        SignInManager<Usuario> signInManager,
         IConfiguration configuration,
         ITokenService tokenService,
         IEmailService emailService)
     {
         _userManager = userManager;
-        _signInManager = signInManager;
         _configuration = configuration;
         _tokenService = tokenService;
         _emailService = emailService;
@@ -35,7 +32,7 @@ public class AuthController : ControllerBase
 
     public record RegisterRequest(
         string Email,
-        string Password,
+        string UserName,
         string NomeUsuario,
         string CPF,
         string DataNascimento,
@@ -48,8 +45,6 @@ public class AuthController : ControllerBase
         string Bairro,
         string Complemento);
 
-    public record LoginRequest(string Email, string Password);
-
     public record AuthResponse(string Token, string Email, string NomeUsuario);
 
     [HttpPost("register")]
@@ -61,7 +56,7 @@ public class AuthController : ControllerBase
 
         var usuario = new Usuario
         {
-            UserName = request.Email,
+            UserName = request.UserName,
             Email = request.Email,
             NomeUsuario = request.NomeUsuario,
             CPF = request.CPF,
@@ -76,7 +71,7 @@ public class AuthController : ControllerBase
             Complemento = request.Complemento
         };
 
-        var result = await _userManager.CreateAsync(usuario, request.Password);
+        var result = await _userManager.CreateAsync(usuario);
         if (!result.Succeeded)
             return BadRequest(result.Errors);
 
@@ -118,21 +113,6 @@ public class AuthController : ControllerBase
     }
 
     public record LoginWithTokenRequest(string Email, string Token);
-
-    [HttpPost("login")]
-    public async Task<ActionResult<AuthResponse>> Login([FromBody] LoginRequest request)
-    {
-        var usuario = await _userManager.FindByEmailAsync(request.Email);
-        if (usuario == null)
-            return Unauthorized(new { message = "Email ou senha inválidos" });
-
-        var result = await _signInManager.CheckPasswordSignInAsync(usuario, request.Password, false);
-        if (!result.Succeeded)
-            return Unauthorized(new { message = "Email ou senha inválidos" });
-
-        var jwt = await GenerateJwt(usuario);
-        return Ok(new AuthResponse(jwt, usuario.Email!, usuario.NomeUsuario));
-    }
 
     private async Task<string> GenerateJwt(Usuario usuario)
     {

@@ -5,6 +5,7 @@ namespace Milshop.API.Entities;
 public class Usuario : IdentityUser
 {
     public string NomeUsuario { get; set; } = string.Empty;
+    public string User { get; set; } = string.Empty;
     public string CPF { get; set; } = string.Empty;
     public string DataNascimento { get; set; } = string.Empty;
     public string Sexo { get; set; } = string.Empty;
