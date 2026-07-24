@@ -7,5 +7,8 @@ public class Produto
     public string Descricao { get; set; } = string.Empty;
     public decimal Preco { get; set; } = 0;
     public int Estoque { get; set; } = 0;
+    public string Categoria { get; set; } = string.Empty;
+    public string Cidade { get; set; } = string.Empty;
+    public string Tipo { get; set; } = string.Empty;
     public DateTime CriadoEm { get; set; } = DateTime.UtcNow;
 }

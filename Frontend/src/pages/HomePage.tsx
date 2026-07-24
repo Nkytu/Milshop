@@ -1,0 +1,55 @@
+import { useState, useEffect, useCallback } from 'react'
+import Header from '../components/Header'
+import Sidebar, { type FilterValues } from '../components/Sidebar'
+import ProductCard, { type Produto } from '../components/ProductCard'
+import { API } from '../api'
+
+export default function HomePage() {
+  const [produtos, setProdutos] = useState<Produto[]>([])
+  const [loading, setLoading] = useState(true)
+  const [filters, setFilters] = useState<FilterValues | null>(null)
+
+  const carregar = useCallback(async (f: FilterValues | null) => {
+    setLoading(true)
+    try {
+      const params = new URLSearchParams()
+      if (f?.pesquisa) params.set('pesquisa', f.pesquisa)
+      if (f?.categoria) params.set('categoria', f.categoria)
+      if (f?.cidade) params.set('cidade', f.cidade)
+      if (f?.tipo) params.set('tipo', f.tipo)
+      if (f?.valorMin) params.set('valorMin', f.valorMin)
+      if (f?.valorMax) params.set('valorMax', f.valorMax)
+      const qs = params.toString()
+      const res = await fetch(API + '/Produto' + (qs ? '?' + qs : ''))
+      const data: Produto[] = await res.json()
+      setProdutos(Array.isArray(data) ? data : [])
+    } catch {
+      setProdutos([])
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => { carregar(filters) }, [filters, carregar])
+
+  return (
+    <>
+      <Header />
+      <main className="container">
+        <Sidebar onFilter={setFilters} />
+        <section className="content" id="produtos">
+          <h2 className="section-title">Produtos</h2>
+          {loading ? (
+            <p className="empty-state">Carregando...</p>
+          ) : produtos.length === 0 ? (
+            <p className="empty-state">Nenhum produto disponível no momento.</p>
+          ) : (
+            <div className="product-grid">
+              {produtos.map(p => <ProductCard key={p.id} produto={p} />)}
+            </div>
+          )}
+        </section>
+      </main>
+    </>
+  )
+}

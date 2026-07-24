@@ -18,9 +18,35 @@ public class ProdutoController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<List<Produto>>> GetAll()
+    public async Task<ActionResult<List<Produto>>> GetAll(
+        [FromQuery] string? pesquisa,
+        [FromQuery] string? categoria,
+        [FromQuery] string? cidade,
+        [FromQuery] string? tipo,
+        [FromQuery] decimal? valorMin,
+        [FromQuery] decimal? valorMax)
     {
-        return await _context.Produtos.ToListAsync();
+        var query = _context.Produtos.AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(pesquisa))
+            query = query.Where(p => p.Nome.Contains(pesquisa) || p.Descricao.Contains(pesquisa));
+
+        if (!string.IsNullOrWhiteSpace(categoria))
+            query = query.Where(p => p.Categoria == categoria);
+
+        if (!string.IsNullOrWhiteSpace(cidade))
+            query = query.Where(p => p.Cidade == cidade);
+
+        if (!string.IsNullOrWhiteSpace(tipo))
+            query = query.Where(p => p.Tipo == tipo);
+
+        if (valorMin.HasValue)
+            query = query.Where(p => p.Preco >= valorMin.Value);
+
+        if (valorMax.HasValue)
+            query = query.Where(p => p.Preco <= valorMax.Value);
+
+        return await query.ToListAsync();
     }
 
     [HttpGet("{id:guid}")]
@@ -40,7 +66,10 @@ public class ProdutoController : ControllerBase
             Nome = request.Nome,
             Descricao = request.Descricao,
             Preco = request.Preco,
-            Estoque = request.Estoque
+            Estoque = request.Estoque,
+            Categoria = request.Categoria ?? string.Empty,
+            Cidade = request.Cidade ?? string.Empty,
+            Tipo = request.Tipo ?? string.Empty
         };
 
         _context.Produtos.Add(produto);
@@ -60,6 +89,9 @@ public class ProdutoController : ControllerBase
         produto.Descricao = request.Descricao;
         produto.Preco = request.Preco;
         produto.Estoque = request.Estoque;
+        produto.Categoria = request.Categoria ?? string.Empty;
+        produto.Cidade = request.Cidade ?? string.Empty;
+        produto.Tipo = request.Tipo ?? string.Empty;
 
         await _context.SaveChangesAsync();
         return produto;
@@ -77,5 +109,5 @@ public class ProdutoController : ControllerBase
         return NoContent();
     }
 
-    public record CreateProdutoRequest(string Nome, string Descricao, decimal Preco, int Estoque);
+    public record CreateProdutoRequest(string Nome, string Descricao, decimal Preco, int Estoque, string? Categoria, string? Cidade, string? Tipo);
 }
