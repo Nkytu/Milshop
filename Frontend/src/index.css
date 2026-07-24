@@ -508,3 +508,51 @@ body {
     .profile-field { flex-direction: column; align-items: flex-start; gap: 0.2rem; }
     .profile-value { text-align: left; max-width: 100%; }
 }
+
+/* ========== ANUNCIAR PAGE ========== */
+
+.anunciar-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem;
+    width: 100%;
+    max-width: 600px;
+}
+
+.anunciar-card h2 {
+    font-size: 1.2rem;
+    margin-bottom: 1.25rem;
+    color: var(--primary);
+}
+
+.anunciar-card textarea {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.9rem;
+    outline: none;
+    font-family: inherit;
+    resize: vertical;
+    width: 100%;
+}
+
+.anunciar-card textarea:focus {
+    border-color: var(--primary);
+}
+
+.btn-submit {
+    width: 100%;
+    padding: 0.65rem;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.95rem;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 0.5rem;
+}
+
+.btn-submit:hover { opacity: 0.9; }
+.btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }

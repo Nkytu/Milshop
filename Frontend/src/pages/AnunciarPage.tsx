@@ -1,0 +1,136 @@
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import Header from '../components/Header'
+import { apiFetchAuth } from '../api'
+
+export default function AnunciarPage() {
+  const navigate = useNavigate()
+  const [form, setForm] = useState({
+    nome: '',
+    descricao: '',
+    preco: '',
+    estoque: '',
+    categoria: '',
+    cidade: '',
+    tipo: '',
+  })
+  const [erro, setErro] = useState('')
+  const [sucesso, setSucesso] = useState('')
+  const [enviando, setEnviando] = useState(false)
+
+  function alterar(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
+    setForm({ ...form, [e.target.name]: e.target.value })
+  }
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault()
+    setErro('')
+    setSucesso('')
+
+    if (!form.nome.trim() || !form.descricao.trim() || !form.preco || !form.estoque) {
+      setErro('Preencha todos os campos obrigatórios.')
+      return
+    }
+
+    const preco = parseFloat(form.preco)
+    const estoque = parseInt(form.estoque, 10)
+    if (isNaN(preco) || preco <= 0) { setErro('Preço inválido.'); return }
+    if (isNaN(estoque) || estoque < 0) { setErro('Estoque inválido.'); return }
+
+    setEnviando(true)
+    try {
+      await apiFetchAuth('/Produto', {
+        method: 'POST',
+        body: JSON.stringify({
+          nome: form.nome.trim(),
+          descricao: form.descricao.trim(),
+          preco,
+          estoque,
+          categoria: form.categoria.trim() || null,
+          cidade: form.cidade.trim() || null,
+          tipo: form.tipo.trim() || null,
+        }),
+      })
+      setSucesso('Anúncio criado com sucesso!')
+      setForm({ nome: '', descricao: '', preco: '', estoque: '', categoria: '', cidade: '', tipo: '' })
+      setTimeout(() => navigate('/home'), 2000)
+    } catch (err: unknown) {
+      const msg = err && typeof err === 'object' && 'message' in err
+        ? (err as { message: string }).message
+        : 'Erro ao criar anúncio. Tente novamente.'
+      setErro(msg)
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  return (
+    <>
+      <Header />
+      <main className="container" style={{ justifyContent: 'center' }}>
+        <div className="anunciar-card">
+          <h2>Criar Anúncio</h2>
+
+          {erro && <div className="result error">{erro}</div>}
+          {sucesso && <div className="result success">{sucesso}</div>}
+
+          <form onSubmit={submit}>
+            <div className="form-group">
+              <label>Nome *</label>
+              <input name="nome" value={form.nome} onChange={alterar} placeholder="Nome do produto" />
+            </div>
+
+            <div className="form-group">
+              <label>Descrição *</label>
+              <textarea name="descricao" value={form.descricao} onChange={alterar} placeholder="Descrição do produto" rows={4} />
+            </div>
+
+            <div style={{ display: 'flex', gap: '1rem' }}>
+              <div className="form-group" style={{ flex: 1 }}>
+                <label>Preço *</label>
+                <input name="preco" type="number" step="0.01" min="0.01" value={form.preco} onChange={alterar} placeholder="0,00" />
+              </div>
+              <div className="form-group" style={{ flex: 1 }}>
+                <label>Estoque *</label>
+                <input name="estoque" type="number" min="0" value={form.estoque} onChange={alterar} placeholder="0" />
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label>Categoria</label>
+              <select name="categoria" value={form.categoria} onChange={alterar}>
+                <option value="">Selecione...</option>
+                <option value="Eletrônicos">Eletrônicos</option>
+                <option value="Moda">Moda</option>
+                <option value="Casa e Jardim">Casa e Jardim</option>
+                <option value="Esportes">Esportes</option>
+                <option value="Veículos">Veículos</option>
+                <option value="Serviços">Serviços</option>
+                <option value="Outro">Outro</option>
+              </select>
+            </div>
+
+            <div style={{ display: 'flex', gap: '1rem' }}>
+              <div className="form-group" style={{ flex: 1 }}>
+                <label>Cidade</label>
+                <input name="cidade" value={form.cidade} onChange={alterar} placeholder="Cidade" />
+              </div>
+              <div className="form-group" style={{ flex: 1 }}>
+                <label>Tipo</label>
+                <select name="tipo" value={form.tipo} onChange={alterar}>
+                  <option value="">Selecione...</option>
+                  <option value="Novo">Novo</option>
+                  <option value="Usado">Usado</option>
+                </select>
+              </div>
+            </div>
+
+            <button className="btn btn-submit" type="submit" disabled={enviando}>
+              {enviando ? 'Enviando...' : 'Anunciar'}
+            </button>
+          </form>
+        </div>
+      </main>
+    </>
+  )
+}

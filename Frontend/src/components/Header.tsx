@@ -30,7 +30,7 @@ export default function Header() {
               >
                 {getUserInitials()}
                 <div className={`dropdown-menu${open ? ' open' : ''}`} id="userDropdown">
-                  <a href="#">Anunciar</a>
+                  <Link to="/anunciar">Anunciar</Link>
                   <a href="#">Favoritos</a>
                   <a href="/perfil">Perfil</a>
                   <div className="dropdown-divider"></div>
