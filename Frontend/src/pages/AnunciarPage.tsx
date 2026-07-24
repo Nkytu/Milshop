@@ -1,10 +1,15 @@
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Header from '../components/Header'
 import { apiFetchAuth } from '../api'
 
 export default function AnunciarPage() {
   const navigate = useNavigate()
+  const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
+
+  useEffect(() => {
+    return () => clearTimeout(timerRef.current)
+  }, [])
   const [form, setForm] = useState({
     nome: '',
     descricao: '',
@@ -53,11 +58,15 @@ export default function AnunciarPage() {
       })
       setSucesso('Anúncio criado com sucesso!')
       setForm({ nome: '', descricao: '', preco: '', estoque: '', categoria: '', cidade: '', tipo: '' })
-      setTimeout(() => navigate('/home'), 2000)
+      timerRef.current = setTimeout(() => navigate('/home'), 2000)
     } catch (err: unknown) {
-      const msg = err && typeof err === 'object' && 'message' in err
-        ? (err as { message: string }).message
-        : 'Erro ao criar anúncio. Tente novamente.'
+      let msg = 'Erro ao criar anúncio. Tente novamente.'
+      if (err && typeof err === 'object') {
+        const obj = err as Record<string, unknown>
+        if (typeof obj.message === 'string') msg = obj.message
+        else if (typeof obj.title === 'string') msg = obj.title
+        else if (typeof obj.detail === 'string') msg = obj.detail
+      }
       setErro(msg)
     } finally {
       setEnviando(false)
