@@ -24,6 +24,7 @@ public class UsuarioController : ControllerBase
     public record UsuarioResponse(
         string Id,
         string Email,
+        string User,
         string NomeUsuario,
         string CPF,
         string DataNascimento,
@@ -38,6 +39,7 @@ public class UsuarioController : ControllerBase
 
     public record UsuarioUpdateRequest(
         string NomeUsuario,
+        string User,
         string CPF,
         string DataNascimento,
         string Sexo,
@@ -113,7 +115,7 @@ public class UsuarioController : ControllerBase
     private static UsuarioResponse MapToResponse(Usuario u)
     {
         return new UsuarioResponse(
-            u.Id, u.Email ?? "", u.NomeUsuario, u.CPF, u.DataNascimento,
+            u.Id, u.Email ?? "", u.User, u.NomeUsuario, u.CPF, u.DataNascimento,
             u.Sexo, u.Telefone, u.ContatoOpcional, u.CEP, u.Rua,
             u.NumeroResidencia, u.Bairro, u.Complemento);
     }
