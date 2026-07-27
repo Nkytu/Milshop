@@ -202,6 +202,9 @@ namespace Milshop.API.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("Destaque")
+                        .HasColumnType("bit");
+
                     b.Property<int>("Estoque")
                         .HasColumnType("int");
 

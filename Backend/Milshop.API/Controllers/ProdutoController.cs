@@ -50,6 +50,16 @@ public class ProdutoController : ControllerBase
         return await query.ToListAsync();
     }
 
+    [HttpGet("destaques")]
+    public async Task<ActionResult<List<Produto>>> GetDestaques()
+    {
+        return await _context.Produtos
+            .Where(p => p.Destaque)
+            .OrderBy(p => p.Nome)
+            .Take(8)
+            .ToListAsync();
+    }
+
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<Produto>> GetById(Guid id)
     {

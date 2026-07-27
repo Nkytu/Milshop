@@ -10,6 +10,7 @@ export interface Produto {
   categoria?: string
   cidade?: string
   tipo?: string
+  destaque?: boolean
   imagens?: string
 }
 

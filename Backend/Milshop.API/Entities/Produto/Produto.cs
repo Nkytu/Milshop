@@ -13,6 +13,7 @@ public class Produto
     public DateTime CriadoEm { get; set; } = DateTime.UtcNow;
     public string? UsuarioId { get; set; }
     public Usuario? Usuario { get; set; }
+    public bool Destaque { get; set; } = false;
     public string? Imagens { get; set; }
     public List<ProdutoImagem> ImagensList { get; set; } = [];
 }
