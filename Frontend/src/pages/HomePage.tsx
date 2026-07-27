@@ -7,6 +7,7 @@ import { isAuthenticated } from '../auth'
 
 export default function HomePage() {
   const [produtos, setProdutos] = useState<Produto[]>([])
+  const [destaques, setDestaques] = useState<Produto[]>([])
   const [loading, setLoading] = useState(true)
   const [filters, setFilters] = useState<FilterValues | null>(null)
   const [favoritosIds, setFavoritosIds] = useState<Set<string>>(new Set())
@@ -18,6 +19,16 @@ export default function HomePage() {
       setFavoritosIds(new Set(favs.map(f => f.id)))
     } catch {
       setFavoritosIds(new Set())
+    }
+  }, [])
+
+  const carregarDestaques = useCallback(async () => {
+    try {
+      const res = await fetch(API + '/Produto/destaques')
+      const data: Produto[] = await res.json()
+      setDestaques(Array.isArray(data) ? data : [])
+    } catch {
+      setDestaques([])
     }
   }, [])
 
@@ -44,6 +55,7 @@ export default function HomePage() {
 
   useEffect(() => { carregar(filters) }, [filters, carregar])
   useEffect(() => { carregarFavoritos() }, [carregarFavoritos])
+  useEffect(() => { if (!filters) carregarDestaques() }, [filters, carregarDestaques])
 
   async function handleToggleFavorite(produtoId: string, favoritado: boolean) {
     try {
@@ -65,7 +77,22 @@ export default function HomePage() {
       <main className="container">
         <Sidebar onFilter={setFilters} />
         <section className="content" id="produtos">
-          <h2 className="section-title">Produtos</h2>
+          {!filters && destaques.length > 0 && (
+            <section className="destaque-box">
+              <h2 className="section-title">Produtos em Destaque</h2>
+              <div className="product-grid">
+                {destaques.map(p => (
+                  <ProductCard
+                    key={p.id}
+                    produto={p}
+                    favoritado={favoritosIds.has(p.id)}
+                    onToggleFavorite={handleToggleFavorite}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
+          <h2 className="section-title">{!filters ? 'Todos os Produtos' : 'Produtos'}</h2>
           {loading ? (
             <p className="empty-state">Carregando...</p>
           ) : produtos.length === 0 ? (

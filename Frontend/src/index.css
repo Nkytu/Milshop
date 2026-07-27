@@ -104,6 +104,19 @@ body {
     margin-bottom: 1rem;
 }
 
+.destaque-box {
+    background: linear-gradient(135deg, #fff8e1, #fff3cd);
+    border: 2px solid #ffc107;
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin-bottom: 2rem;
+}
+
+.destaque-box .section-title {
+    margin-top: 0;
+    color: #b8860b;
+}
+
 .empty-state {
     text-align: center;
     padding: 2rem;
