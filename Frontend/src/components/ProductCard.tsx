@@ -15,9 +15,11 @@ export interface Produto {
 
 interface Props {
   produto: Produto
+  favoritado?: boolean
+  onToggleFavorite?: (produtoId: string, favoritado: boolean) => void
 }
 
-export default function ProductCard({ produto }: Props) {
+export default function ProductCard({ produto, favoritado, onToggleFavorite }: Props) {
   const tags = [produto.categoria, produto.cidade, produto.tipo].filter(Boolean) as string[]
   const imagens = produto.imagens ? produto.imagens.split(';').filter(Boolean) : []
   const primeiraImagem = imagens[0]
@@ -29,7 +31,18 @@ export default function ProductCard({ produto }: Props) {
           <img src={API + '/Upload/' + primeiraImagem} alt={produto.nome} />
         </div>
       )}
-      <h3>{produto.nome}</h3>
+      <div className="product-card-header">
+        <h3>{produto.nome}</h3>
+        {onToggleFavorite && (
+          <button
+            className={`favorite-btn ${favoritado ? 'favoritado' : ''}`}
+            onClick={(e) => { e.stopPropagation(); onToggleFavorite(produto.id, !!favoritado) }}
+            title={favoritado ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
+          >
+            {favoritado ? '❤' : '♡'}
+          </button>
+        )}
+      </div>
       <p className="desc">{produto.descricao || 'Sem descrição'}</p>
       {tags.length > 0 && (
         <div className="meta">

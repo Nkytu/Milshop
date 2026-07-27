@@ -2,12 +2,24 @@ import { useState, useEffect, useCallback } from 'react'
 import Header from '../components/Header'
 import Sidebar, { type FilterValues } from '../components/Sidebar'
 import ProductCard, { type Produto } from '../components/ProductCard'
-import { API } from '../api'
+import { API, apiListFavoritos, apiAddFavorito, apiRemoveFavorito } from '../api'
+import { isAuthenticated } from '../auth'
 
 export default function HomePage() {
   const [produtos, setProdutos] = useState<Produto[]>([])
   const [loading, setLoading] = useState(true)
   const [filters, setFilters] = useState<FilterValues | null>(null)
+  const [favoritosIds, setFavoritosIds] = useState<Set<string>>(new Set())
+
+  const carregarFavoritos = useCallback(async () => {
+    if (!isAuthenticated()) return
+    try {
+      const favs = await apiListFavoritos()
+      setFavoritosIds(new Set(favs.map(f => f.id)))
+    } catch {
+      setFavoritosIds(new Set())
+    }
+  }, [])
 
   const carregar = useCallback(async (f: FilterValues | null) => {
     setLoading(true)
@@ -31,6 +43,21 @@ export default function HomePage() {
   }, [])
 
   useEffect(() => { carregar(filters) }, [filters, carregar])
+  useEffect(() => { carregarFavoritos() }, [carregarFavoritos])
+
+  async function handleToggleFavorite(produtoId: string, favoritado: boolean) {
+    try {
+      if (favoritado) {
+        await apiRemoveFavorito(produtoId)
+        setFavoritosIds(prev => { const next = new Set(prev); next.delete(produtoId); return next })
+      } else {
+        await apiAddFavorito(produtoId)
+        setFavoritosIds(prev => { const next = new Set(prev); next.add(produtoId); return next })
+      }
+    } catch {
+      // silent
+    }
+  }
 
   return (
     <>
@@ -45,7 +72,14 @@ export default function HomePage() {
             <p className="empty-state">Nenhum produto disponível no momento.</p>
           ) : (
             <div className="product-grid">
-              {produtos.map(p => <ProductCard key={p.id} produto={p} />)}
+              {produtos.map(p => (
+                <ProductCard
+                  key={p.id}
+                  produto={p}
+                  favoritado={favoritosIds.has(p.id)}
+                  onToggleFavorite={handleToggleFavorite}
+                />
+              ))}
             </div>
           )}
         </section>

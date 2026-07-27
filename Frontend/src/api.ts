@@ -27,3 +27,35 @@ export async function apiFetchAuth<T>(path: string, options?: RequestInit): Prom
   if (!res.ok) throw data;
   return data as T;
 }
+
+export async function apiFetchAuthNoContent(path: string, options?: RequestInit): Promise<void> {
+  const token = localStorage.getItem('jwt');
+  const res = await fetch(API + path, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: 'Bearer ' + token } : {}),
+      ...options?.headers,
+    },
+  });
+  if (!res.ok) {
+    const data = await res.json();
+    throw data;
+  }
+}
+
+export async function apiCheckFavorito(produtoId: string): Promise<{ favoritado: boolean }> {
+  return apiFetchAuth<{ favoritado: boolean }>('/Favorito/' + produtoId);
+}
+
+export async function apiAddFavorito(produtoId: string): Promise<void> {
+  return apiFetchAuthNoContent('/Favorito/' + produtoId, { method: 'POST' });
+}
+
+export async function apiRemoveFavorito(produtoId: string): Promise<void> {
+  return apiFetchAuthNoContent('/Favorito/' + produtoId, { method: 'DELETE' });
+}
+
+export async function apiListFavoritos(): Promise<import('./components/ProductCard').Produto[]> {
+  return apiFetchAuth<import('./components/ProductCard').Produto[]>('/Favorito');
+}
