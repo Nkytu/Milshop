@@ -8,6 +8,7 @@ public class MilshopDbContext : IdentityDbContext<Usuario>
 {
     public DbSet<Produto> Produtos { get; set; }
     public DbSet<ProdutoImagem> ProdutoImagens { get; set; }
+    public DbSet<Favorito> Favoritos { get; set; }
 
     public MilshopDbContext(DbContextOptions<MilshopDbContext> options)
         : base(options)
@@ -39,6 +40,19 @@ public class MilshopDbContext : IdentityDbContext<Usuario>
         builder.Entity<ProdutoImagem>(e =>
         {
             e.Property(i => i.Dados).HasColumnType("varbinary(max)");
+        });
+
+        builder.Entity<Favorito>(e =>
+        {
+            e.HasIndex(f => new { f.UsuarioId, f.ProdutoId }).IsUnique();
+            e.HasOne(f => f.Usuario)
+             .WithMany()
+             .HasForeignKey(f => f.UsuarioId)
+             .OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(f => f.Produto)
+             .WithMany()
+             .HasForeignKey(f => f.ProdutoId)
+             .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

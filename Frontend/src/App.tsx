@@ -5,6 +5,7 @@ import ProfilePage from './pages/ProfilePage'
 import AnunciarPage from './pages/AnunciarPage'
 import MeusAnunciosPage from './pages/MeusAnunciosPage'
 import EditarAnuncioPage from './pages/EditarAnuncioPage'
+import FavoritosPage from './pages/FavoritosPage'
 import { isAuthenticated } from './auth'
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -25,6 +26,7 @@ export default function App() {
       <Route path="/anunciar" element={<ProtectedRoute><AnunciarPage /></ProtectedRoute>} />
       <Route path="/perfil" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
       <Route path="/meus-anuncios" element={<ProtectedRoute><MeusAnunciosPage /></ProtectedRoute>} />
+      <Route path="/favoritos" element={<ProtectedRoute><FavoritosPage /></ProtectedRoute>} />
       <Route path="/editar-anuncio/:id" element={<ProtectedRoute><EditarAnuncioPage /></ProtectedRoute>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
