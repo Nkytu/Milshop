@@ -7,6 +7,7 @@ namespace Milshop.API.Data;
 public class MilshopDbContext : IdentityDbContext<Usuario>
 {
     public DbSet<Produto> Produtos { get; set; }
+    public DbSet<ProdutoImagem> ProdutoImagens { get; set; }
 
     public MilshopDbContext(DbContextOptions<MilshopDbContext> options)
         : base(options)
@@ -25,6 +26,19 @@ public class MilshopDbContext : IdentityDbContext<Usuario>
         builder.Entity<Produto>(e =>
         {
             e.Property(p => p.Preco).HasPrecision(18, 2);
+            e.HasOne(p => p.Usuario)
+             .WithMany()
+             .HasForeignKey(p => p.UsuarioId)
+             .OnDelete(DeleteBehavior.SetNull);
+            e.HasMany(p => p.ImagensList)
+             .WithOne(i => i.Produto)
+             .HasForeignKey(i => i.ProdutoId)
+             .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        builder.Entity<ProdutoImagem>(e =>
+        {
+            e.Property(i => i.Dados).HasColumnType("varbinary(max)");
         });
     }
 }

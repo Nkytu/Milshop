@@ -1,3 +1,6 @@
+import { API } from '../api'
+import { displayPrice } from '../price'
+
 export interface Produto {
   id: string
   nome: string
@@ -7,6 +10,7 @@ export interface Produto {
   categoria?: string
   cidade?: string
   tipo?: string
+  imagens?: string
 }
 
 interface Props {
@@ -15,9 +19,16 @@ interface Props {
 
 export default function ProductCard({ produto }: Props) {
   const tags = [produto.categoria, produto.cidade, produto.tipo].filter(Boolean) as string[]
+  const imagens = produto.imagens ? produto.imagens.split(';').filter(Boolean) : []
+  const primeiraImagem = imagens[0]
 
   return (
     <div className="product-card">
+      {primeiraImagem && (
+        <div className="product-image">
+          <img src={API + '/Upload/' + primeiraImagem} alt={produto.nome} />
+        </div>
+      )}
       <h3>{produto.nome}</h3>
       <p className="desc">{produto.descricao || 'Sem descrição'}</p>
       {tags.length > 0 && (
@@ -26,7 +37,7 @@ export default function ProductCard({ produto }: Props) {
         </div>
       )}
       <div className="bottom">
-        <span className="price">R$ {Number(produto.preco).toFixed(2)}</span>
+        <span className="price">{displayPrice(produto.preco)}</span>
         <span className="stock">Estoque: {produto.estoque}</span>
       </div>
     </div>
