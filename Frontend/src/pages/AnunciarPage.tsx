@@ -1,30 +1,43 @@
 import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Header from '../components/Header'
-import { apiFetchAuth } from '../api'
+import { apiFetchAuth, API } from '../api'
+import { formatPrice, parsePrice } from '../price'
 
 export default function AnunciarPage() {
   const navigate = useNavigate()
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const fileRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     return () => clearTimeout(timerRef.current)
   }, [])
   const [form, setForm] = useState({
-    nome: '',
-    descricao: '',
-    preco: '',
-    estoque: '',
-    categoria: '',
-    cidade: '',
-    tipo: '',
+    nome: '', descricao: '', preco: '', estoque: '',
+    categoria: '', cidade: '', tipo: '',
   })
+  const [arquivos, setArquivos] = useState<File[]>([])
+  const [previews, setPreviews] = useState<string[]>([])
   const [erro, setErro] = useState('')
   const [sucesso, setSucesso] = useState('')
   const [enviando, setEnviando] = useState(false)
 
   function alterar(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
-    setForm({ ...form, [e.target.name]: e.target.value })
+    const { name, value } = e.target
+    setForm({ ...form, [name]: name === 'preco' ? formatPrice(value) : value })
+  }
+
+  function selecionarArquivos(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files || [])
+    setArquivos(files)
+    setPreviews(files.map(f => URL.createObjectURL(f)))
+  }
+
+  function removerImagem(i: number) {
+    URL.revokeObjectURL(previews[i])
+    const nova = arquivos.filter((_, idx) => idx !== i)
+    setArquivos(nova)
+    setPreviews(nova.map(f => URL.createObjectURL(f)))
   }
 
   async function submit(e: React.FormEvent) {
@@ -37,13 +50,28 @@ export default function AnunciarPage() {
       return
     }
 
-    const preco = parseFloat(form.preco)
+    const preco = parsePrice(form.preco)
     const estoque = parseInt(form.estoque, 10)
     if (isNaN(preco) || preco <= 0) { setErro('Preço inválido.'); return }
     if (isNaN(estoque) || estoque < 0) { setErro('Estoque inválido.'); return }
 
     setEnviando(true)
     try {
+      let imagens = ''
+      if (arquivos.length > 0) {
+        const formData = new FormData()
+        arquivos.forEach(f => formData.append('files', f))
+        const token = localStorage.getItem('jwt')
+        const uploadRes = await fetch(API + '/Upload', {
+          method: 'POST',
+          headers: token ? { Authorization: 'Bearer ' + token } : {},
+          body: formData,
+        })
+        if (!uploadRes.ok) throw new Error('Erro ao enviar imagens')
+        const urls: string[] = await uploadRes.json()
+        imagens = urls.join(';')
+      }
+
       await apiFetchAuth('/Produto', {
         method: 'POST',
         body: JSON.stringify({
@@ -54,10 +82,13 @@ export default function AnunciarPage() {
           categoria: form.categoria.trim() || null,
           cidade: form.cidade.trim() || null,
           tipo: form.tipo.trim() || null,
+          imagens: imagens || null,
         }),
       })
       setSucesso('Anúncio criado com sucesso!')
       setForm({ nome: '', descricao: '', preco: '', estoque: '', categoria: '', cidade: '', tipo: '' })
+      setArquivos([])
+      setPreviews([])
       timerRef.current = setTimeout(() => navigate('/home'), 2000)
     } catch (err: unknown) {
       let msg = 'Erro ao criar anúncio. Tente novamente.'
@@ -85,6 +116,32 @@ export default function AnunciarPage() {
 
           <form onSubmit={submit}>
             <div className="form-group">
+              <label>Fotos (máx. 5)</label>
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+                onChange={selecionarArquivos}
+                style={{ display: 'none' }}
+              />
+              <div className="upload-area" onClick={() => fileRef.current?.click()}>
+                {previews.length === 0 ? (
+                  <span className="upload-placeholder">Clique para selecionar imagens</span>
+                ) : (
+                  <div className="upload-previews">
+                    {previews.map((url, i) => (
+                      <div key={i} className="upload-preview">
+                        <img src={url} alt="" />
+                        <button type="button" className="upload-remove" onClick={() => removerImagem(i)}>&times;</button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="form-group">
               <label>Nome *</label>
               <input name="nome" value={form.nome} onChange={alterar} placeholder="Nome do produto" />
             </div>
@@ -97,7 +154,7 @@ export default function AnunciarPage() {
             <div style={{ display: 'flex', gap: '1rem' }}>
               <div className="form-group" style={{ flex: 1 }}>
                 <label>Preço *</label>
-                <input name="preco" type="number" step="0.01" min="0.01" value={form.preco} onChange={alterar} placeholder="0,00" />
+                <input name="preco" type="text" inputMode="decimal" value={form.preco} onChange={alterar} placeholder="0,00" />
               </div>
               <div className="form-group" style={{ flex: 1 }}>
                 <label>Estoque *</label>

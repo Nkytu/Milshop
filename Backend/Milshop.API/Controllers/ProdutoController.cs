@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -61,6 +62,9 @@ public class ProdutoController : ControllerBase
     [Authorize]
     public async Task<ActionResult<Produto>> Create([FromBody] CreateProdutoRequest request)
     {
+        var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (userId == null) return Unauthorized();
+
         var produto = new Produto
         {
             Nome = request.Nome,
@@ -69,7 +73,9 @@ public class ProdutoController : ControllerBase
             Estoque = request.Estoque,
             Categoria = request.Categoria ?? string.Empty,
             Cidade = request.Cidade ?? string.Empty,
-            Tipo = request.Tipo ?? string.Empty
+            Tipo = request.Tipo ?? string.Empty,
+            UsuarioId = userId,
+            Imagens = request.Imagens
         };
 
         _context.Produtos.Add(produto);
@@ -78,12 +84,28 @@ public class ProdutoController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = produto.Id }, produto);
     }
 
+    [HttpGet("meus")]
+    [Authorize]
+    public async Task<ActionResult<List<Produto>>> GetMeus()
+    {
+        var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (userId == null) return Unauthorized();
+
+        return await _context.Produtos
+            .Where(p => p.UsuarioId == userId)
+            .ToListAsync();
+    }
+
     [HttpPut("{id:guid}")]
     [Authorize]
     public async Task<ActionResult<Produto>> Update(Guid id, [FromBody] CreateProdutoRequest request)
     {
+        var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (userId == null) return Unauthorized();
+
         var produto = await _context.Produtos.FindAsync(id);
         if (produto == null) return NotFound();
+        if (produto.UsuarioId == null || produto.UsuarioId != userId) return Forbid();
 
         produto.Nome = request.Nome;
         produto.Descricao = request.Descricao;
@@ -92,6 +114,7 @@ public class ProdutoController : ControllerBase
         produto.Categoria = request.Categoria ?? string.Empty;
         produto.Cidade = request.Cidade ?? string.Empty;
         produto.Tipo = request.Tipo ?? string.Empty;
+        produto.Imagens = request.Imagens;
 
         await _context.SaveChangesAsync();
         return produto;
@@ -101,13 +124,17 @@ public class ProdutoController : ControllerBase
     [Authorize]
     public async Task<ActionResult> Delete(Guid id)
     {
+        var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (userId == null) return Unauthorized();
+
         var produto = await _context.Produtos.FindAsync(id);
         if (produto == null) return NotFound();
+        if (produto.UsuarioId == null || produto.UsuarioId != userId) return Forbid();
 
         _context.Produtos.Remove(produto);
         await _context.SaveChangesAsync();
         return NoContent();
     }
 
-    public record CreateProdutoRequest(string Nome, string Descricao, decimal Preco, int Estoque, string? Categoria, string? Cidade, string? Tipo);
+    public record CreateProdutoRequest(string Nome, string Descricao, decimal Preco, int Estoque, string? Categoria, string? Cidade, string? Tipo, string? Imagens);
 }

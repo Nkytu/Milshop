@@ -179,6 +179,9 @@ namespace Milshop.API.Migrations
                     b.Property<int>("Estoque")
                         .HasColumnType("int");
 
+                    b.Property<string>("Imagens")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Nome")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -191,9 +194,38 @@ namespace Milshop.API.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("UsuarioId")
+                        .HasColumnType("nvarchar(450)");
+
                     b.HasKey("Id");
 
-                    b.ToTable("Produtos", (string)null);
+                    b.HasIndex("UsuarioId");
+
+                    b.ToTable("Produtos");
+                });
+
+            modelBuilder.Entity("Milshop.API.Entities.ProdutoImagem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<byte[]>("Dados")
+                        .IsRequired()
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<Guid?>("ProdutoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProdutoId");
+
+                    b.ToTable("ProdutoImagens");
                 });
 
             modelBuilder.Entity("Milshop.API.Entities.Usuario", b =>
@@ -358,6 +390,31 @@ namespace Milshop.API.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Milshop.API.Entities.Produto", b =>
+                {
+                    b.HasOne("Milshop.API.Entities.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("Milshop.API.Entities.ProdutoImagem", b =>
+                {
+                    b.HasOne("Milshop.API.Entities.Produto", "Produto")
+                        .WithMany("ImagensList")
+                        .HasForeignKey("ProdutoId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Produto");
+                });
+
+            modelBuilder.Entity("Milshop.API.Entities.Produto", b =>
+                {
+                    b.Navigation("ImagensList");
                 });
 #pragma warning restore 612, 618
         }

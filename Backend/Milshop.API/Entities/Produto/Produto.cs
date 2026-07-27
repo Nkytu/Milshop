@@ -11,4 +11,8 @@ public class Produto
     public string Cidade { get; set; } = string.Empty;
     public string Tipo { get; set; } = string.Empty;
     public DateTime CriadoEm { get; set; } = DateTime.UtcNow;
+    public string? UsuarioId { get; set; }
+    public Usuario? Usuario { get; set; }
+    public string? Imagens { get; set; }
+    public List<ProdutoImagem> ImagensList { get; set; } = [];
 }

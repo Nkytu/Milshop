@@ -30,7 +30,6 @@ public class UsuarioController : ControllerBase
         string DataNascimento,
         string Sexo,
         string Telefone,
-        string ContatoOpcional,
         string CEP,
         string Rua,
         string NumeroResidencia,
@@ -44,7 +43,6 @@ public class UsuarioController : ControllerBase
         string DataNascimento,
         string Sexo,
         string Telefone,
-        string ContatoOpcional,
         string CEP,
         string Rua,
         string NumeroResidencia,
@@ -81,7 +79,6 @@ public class UsuarioController : ControllerBase
         usuario.DataNascimento = request.DataNascimento;
         usuario.Sexo = request.Sexo;
         usuario.Telefone = request.Telefone;
-        usuario.ContatoOpcional = request.ContatoOpcional;
         usuario.CEP = request.CEP;
         usuario.Rua = request.Rua;
         usuario.NumeroResidencia = request.NumeroResidencia;
@@ -116,7 +113,7 @@ public class UsuarioController : ControllerBase
     {
         return new UsuarioResponse(
             u.Id, u.Email ?? "", u.User, u.NomeUsuario, u.CPF, u.DataNascimento,
-            u.Sexo, u.Telefone, u.ContatoOpcional, u.CEP, u.Rua,
+            u.Sexo, u.Telefone, u.CEP, u.Rua,
             u.NumeroResidencia, u.Bairro, u.Complemento);
     }
 }
