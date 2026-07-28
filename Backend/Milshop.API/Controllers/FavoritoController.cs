@@ -2,8 +2,8 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Milshop.API.Data;
-using Milshop.API.Entities;
+using Milshop.Domain.Entities;
+using Milshop.Infrastructure.Data;
 
 namespace Milshop.API.Controllers;
 

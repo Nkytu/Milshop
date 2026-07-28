@@ -1,0 +1,19 @@
+namespace Milshop.Domain.Entities;
+
+public class Produto
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public string Nome { get; set; } = string.Empty;
+    public string Descricao { get; set; } = string.Empty;
+    public decimal Preco { get; set; } = 0;
+    public int Estoque { get; set; } = 0;
+    public string Categoria { get; set; } = string.Empty;
+    public string Cidade { get; set; } = string.Empty;
+    public string Tipo { get; set; } = string.Empty;
+    public DateTime CriadoEm { get; set; } = DateTime.UtcNow;
+    public string? UsuarioId { get; set; }
+    public Usuario? Usuario { get; set; }
+    public bool Destaque { get; set; } = false;
+    public string? Imagens { get; set; }
+    public List<ProdutoImagem> ImagensList { get; set; } = [];
+}

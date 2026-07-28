@@ -4,8 +4,9 @@ using System.Text;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
-using Milshop.API.Entities;
-using Milshop.API.Services;
+using Milshop.Application.DTOs.Auth;
+using Milshop.Application.Interfaces;
+using Milshop.Domain.Entities;
 
 namespace Milshop.API.Controllers;
 
@@ -29,22 +30,6 @@ public class AuthController : ControllerBase
         _tokenService = tokenService;
         _emailService = emailService;
     }
-
-    public record RegisterRequest(
-        string Email,
-        string UserName,
-        string NomeUsuario,
-        string CPF,
-        string DataNascimento,
-        string Sexo,
-        string Telefone,
-        string CEP,
-        string Rua,
-        string NumeroResidencia,
-        string Bairro,
-        string Complemento);
-
-    public record AuthResponse(string Token, string Email, string NomeUsuario);
 
     [HttpPost("register")]
     public async Task<ActionResult<AuthResponse>> Register([FromBody] RegisterRequest request)
@@ -94,8 +79,6 @@ public class AuthController : ControllerBase
         return Ok(new { message = "Código enviado para o email" });
     }
 
-    public record SendTokenRequest(string Email);
-
     [HttpPost("login-with-token")]
     public async Task<ActionResult<AuthResponse>> LoginWithToken([FromBody] LoginWithTokenRequest request)
     {
@@ -109,8 +92,6 @@ public class AuthController : ControllerBase
         var jwt = await GenerateJwt(usuario);
         return Ok(new AuthResponse(jwt, usuario.Email!, usuario.NomeUsuario));
     }
-
-    public record LoginWithTokenRequest(string Email, string Token);
 
     private async Task<string> GenerateJwt(Usuario usuario)
     {

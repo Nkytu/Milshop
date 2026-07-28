@@ -3,9 +3,10 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using Milshop.API.Data;
-using Milshop.API.Entities;
-using Milshop.API.Services;
+using Milshop.Application.Interfaces;
+using Milshop.Domain.Entities;
+using Milshop.Infrastructure.Data;
+using Milshop.Infrastructure.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 

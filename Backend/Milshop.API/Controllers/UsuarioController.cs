@@ -2,8 +2,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Milshop.API.Data;
-using Milshop.API.Entities;
+using Milshop.Application.DTOs.Usuario;
+using Milshop.Domain.Entities;
+using Milshop.Infrastructure.Data;
 
 namespace Milshop.API.Controllers;
 
@@ -20,34 +21,6 @@ public class UsuarioController : ControllerBase
         _userManager = userManager;
         _context = context;
     }
-
-    public record UsuarioResponse(
-        string Id,
-        string Email,
-        string User,
-        string NomeUsuario,
-        string CPF,
-        string DataNascimento,
-        string Sexo,
-        string Telefone,
-        string CEP,
-        string Rua,
-        string NumeroResidencia,
-        string Bairro,
-        string Complemento);
-
-    public record UsuarioUpdateRequest(
-        string NomeUsuario,
-        string User,
-        string CPF,
-        string DataNascimento,
-        string Sexo,
-        string Telefone,
-        string CEP,
-        string Rua,
-        string NumeroResidencia,
-        string Bairro,
-        string Complemento);
 
     [HttpGet("me")]
     public async Task<ActionResult<UsuarioResponse>> GetProfile()

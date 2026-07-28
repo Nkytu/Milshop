@@ -2,8 +2,9 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Milshop.API.Data;
-using Milshop.API.Entities;
+using Milshop.Application.DTOs.Produto;
+using Milshop.Domain.Entities;
+using Milshop.Infrastructure.Data;
 
 namespace Milshop.API.Controllers;
 
@@ -145,6 +146,4 @@ public class ProdutoController : ControllerBase
         await _context.SaveChangesAsync();
         return NoContent();
     }
-
-    public record CreateProdutoRequest(string Nome, string Descricao, decimal Preco, int Estoque, string? Categoria, string? Cidade, string? Tipo, string? Imagens);
 }
