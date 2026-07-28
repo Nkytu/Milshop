@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import Header from '../components/Header'
+import Footer from '../components/Footer'
 import ProductCard from '../components/ProductCard'
 import type { Produto } from '../../domain/produto'
 import { apiListFavoritos, apiRemoveFavorito } from '../../infrastructure/api/apiClient'
@@ -55,6 +56,7 @@ export default function FavoritosPage() {
           )}
         </div>
       </main>
+      <Footer />
     </>
   )
 }

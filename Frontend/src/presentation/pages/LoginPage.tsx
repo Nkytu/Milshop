@@ -125,7 +125,7 @@ export default function LoginPage() {
               <line x1="22" y1="16" x2="25" y2="16" stroke="#003cff" strokeWidth="1.5"/>
               <circle cx="16" cy="16" r="3" fill="#003cff"/>
             </svg>
-            Milshop
+            MILSHOP
           </div>
           <p className="subtitle">Painel de autenticação</p>
         </div>

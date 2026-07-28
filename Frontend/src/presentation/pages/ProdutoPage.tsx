@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import Header from '../components/Header'
+import Footer from '../components/Footer'
 import { API, apiFetch, apiCheckFavorito, apiAddFavorito, apiRemoveFavorito, apiFetchAuthNoContent } from '../../infrastructure/api/apiClient'
 import { displayPrice } from '../../application/services/priceService'
 import type { Produto } from '../../domain/produto'
@@ -164,6 +165,7 @@ export default function ProdutoPage() {
           </div>
         </div>
       </main>
+      <Footer />
     </>
   )
 }

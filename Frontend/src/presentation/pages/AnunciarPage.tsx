@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Header from '../components/Header'
+import Footer from '../components/Footer'
 import { apiFetchAuth, API } from '../../infrastructure/api/apiClient'
 import { formatPrice, parsePrice } from '../../application/services/priceService'
 
@@ -197,6 +198,7 @@ export default function AnunciarPage() {
           </form>
         </div>
       </main>
+      <Footer />
     </>
   )
 }
