@@ -3,7 +3,6 @@ namespace Milshop.Application.DTOs.Usuario;
 public record UsuarioResponse(
     string Id,
     string Email,
-    string User,
     string NomeUsuario,
     string CPF,
     string DataNascimento,

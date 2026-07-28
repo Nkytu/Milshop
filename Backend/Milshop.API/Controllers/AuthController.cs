@@ -18,17 +18,20 @@ public class AuthController : ControllerBase
     private readonly IConfiguration _configuration;
     private readonly ITokenService _tokenService;
     private readonly IEmailService _emailService;
+    private readonly ILogger<AuthController> _logger;
 
     public AuthController(
         UserManager<Usuario> userManager,
         IConfiguration configuration,
         ITokenService tokenService,
-        IEmailService emailService)
+        IEmailService emailService,
+        ILogger<AuthController> logger)
     {
         _userManager = userManager;
         _configuration = configuration;
         _tokenService = tokenService;
         _emailService = emailService;
+        _logger = logger;
     }
 
     [HttpPost("register")]
@@ -44,8 +47,8 @@ public class AuthController : ControllerBase
             Email = request.Email,
             NomeUsuario = request.NomeUsuario,
             CPF = request.CPF,
-            DataNascimento = request.DataNascimento,
-            Sexo = request.Sexo,
+            DataNascimento = request.DataNascimento ?? string.Empty,
+            Sexo = request.Sexo ?? string.Empty,
             Telefone = request.Telefone,
             CEP = request.CEP,
             Rua = request.Rua,
@@ -70,11 +73,19 @@ public class AuthController : ControllerBase
             return BadRequest(new { message = "Email não encontrado" });
 
         var token = _tokenService.GenerateToken(request.Email);
-        await _emailService.SendAsync(
-            request.Email,
-            "Seu código de acesso - Milshop",
-            $"Seu código de acesso é: {token}\n\nEle expira em 15 minutos."
-        );
+        try
+        {
+            await _emailService.SendAsync(
+                request.Email,
+                "Seu código de acesso - Milshop",
+                $"Seu código de acesso é: {token}\n\nEle expira em 15 minutos."
+            );
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Falha ao enviar email para {Email}", request.Email);
+            return StatusCode(500, new { message = "Erro ao enviar email. Verifique as configurações SMTP." });
+        }
 
         return Ok(new { message = "Código enviado para o email" });
     }

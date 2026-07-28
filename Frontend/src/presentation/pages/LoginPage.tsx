@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { apiFetch } from '../../infrastructure/api/apiClient'
 import { setToken } from '../../infrastructure/auth/authStorage'
+import { maskCPF, maskTelefone, maskCEP, onlyDigits, isValidCPF, isValidTelefone, isValidCEP } from '../../application/services/formatService'
 
 interface AuthResponse {
   token: string
@@ -20,7 +21,7 @@ export default function LoginPage() {
   const [error, setError] = useState('')
 
   const [reg, setReg] = useState({
-    email: '', nome: '', user: '', cpf: '', telefone: '',
+    email: '', nome: '', cpf: '', dataNascimento: '', sexo: '', telefone: '',
     cep: '', rua: '', numero: '', bairro: '', complemento: '',
   })
 
@@ -63,8 +64,17 @@ export default function LoginPage() {
     }
   }
 
+  function validateReg(): string | null {
+    if (!isValidCPF(reg.cpf)) return 'Insira um CPF válido'
+    if (!isValidTelefone(reg.telefone)) return 'Telefone inválido. Use DDD + número.'
+    if (!isValidCEP(reg.cep)) return 'CEP inválido. Use 8 dígitos.'
+    return null
+  }
+
   async function handleRegister(e: React.FormEvent) {
     e.preventDefault()
+    const validationError = validateReg()
+    if (validationError) { setError(validationError); return }
     setLoading(true)
     setError('')
     try {
@@ -72,11 +82,13 @@ export default function LoginPage() {
         method: 'POST',
         body: JSON.stringify({
           email: reg.email,
-          userName: reg.user,
+          userName: reg.email.split('@')[0],
           nomeUsuario: reg.nome,
-          cpf: reg.cpf,
-          telefone: reg.telefone,
-          cep: reg.cep,
+          cpf: onlyDigits(reg.cpf),
+          dataNascimento: reg.dataNascimento,
+          sexo: reg.sexo,
+          telefone: onlyDigits(reg.telefone),
+          cep: onlyDigits(reg.cep),
           rua: reg.rua,
           numeroResidencia: reg.numero,
           bairro: reg.bairro,
@@ -85,7 +97,10 @@ export default function LoginPage() {
       })
       onAuthSuccess(data)
     } catch (err: unknown) {
-      setError((err as { message?: string }).message || 'Erro ao cadastrar')
+      const msg = (err as { message?: string }).message
+      if (msg) setError(msg)
+      else if (Array.isArray(err)) setError(err.map((e: { description?: string }) => e.description).join(', ') || 'Erro ao cadastrar')
+      else setError('Erro ao cadastrar')
     } finally {
       setLoading(false)
     }
@@ -100,11 +115,22 @@ export default function LoginPage() {
   return (
     <div className="login-page">
       <div className="container">
-        <h1>Milshop</h1>
-        <p className="subtitle">Painel de autenticação</p>
-        <a href="/home" className="top-link">&larr; Voltar para home</a>
+        <div className="login-header">
+          <div className="header-logo">
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+              <rect x="10" y="10" width="12" height="12" rx="2" stroke="#003cff" strokeWidth="1.8" fill="none"/>
+              <line x1="16" y1="7" x2="16" y2="10" stroke="#003cff" strokeWidth="1.5"/>
+              <line x1="16" y1="22" x2="16" y2="25" stroke="#003cff" strokeWidth="1.5"/>
+              <line x1="7" y1="16" x2="10" y2="16" stroke="#003cff" strokeWidth="1.5"/>
+              <line x1="22" y1="16" x2="25" y2="16" stroke="#003cff" strokeWidth="1.5"/>
+              <circle cx="16" cy="16" r="3" fill="#003cff"/>
+            </svg>
+            Milshop
+          </div>
+          <p className="subtitle">Painel de autenticação</p>
+        </div>
 
-        <div className="card">
+        <div className="login-card">
           <div className="tabs">
             <button className={`tab${tab === 'login' ? ' active' : ''}`} onClick={() => switchTab('login')}>Login</button>
             <button className={`tab${tab === 'register' ? ' active' : ''}`} onClick={() => switchTab('register')}>Cadastrar</button>
@@ -118,11 +144,11 @@ export default function LoginPage() {
                     <label htmlFor="loginEmail">E-mail</label>
                     <input type="email" id="loginEmail" required placeholder="seu@email.com" value={loginEmail} onChange={e => setLoginEmail(e.target.value)} />
                   </div>
-                  <button type="submit" className="btn" disabled={loading}>{loading ? 'Enviando...' : 'Enviar código'}</button>
+                  <button type="submit" className="btn-primary" disabled={loading}>{loading ? 'Enviando...' : 'Enviar código'}</button>
                 </form>
               ) : (
                 <>
-                  <p style={{ marginBottom: '0.75rem', color: 'var(--muted)', fontSize: '0.85rem' }}>
+                  <p className="login-code-info">
                     Código enviado para <strong>{loginEmail}</strong>.
                   </p>
                   <form onSubmit={loginWithToken}>
@@ -134,9 +160,9 @@ export default function LoginPage() {
                         value={loginToken} onChange={e => setLoginToken(e.target.value)}
                       />
                     </div>
-                    <button type="submit" className="btn" disabled={loading}>{loading ? 'Validando...' : 'Entrar'}</button>
+                    <button type="submit" className="btn-primary" disabled={loading}>{loading ? 'Validando...' : 'Entrar'}</button>
                   </form>
-                  <button className="btn btn-outline" onClick={() => { setStep('email'); setError('') }} style={{ marginTop: '0.75rem' }}>Alterar e-mail</button>
+                  <button className="btn-outline" onClick={() => { setStep('email'); setError('') }}>Alterar e-mail</button>
                 </>
               )}
             </>
@@ -153,20 +179,29 @@ export default function LoginPage() {
                 <input type="text" id="regNome" required placeholder="Seu nome" value={reg.nome} onChange={e => setReg({ ...reg, nome: e.target.value })} />
               </div>
               <div className="form-group">
-                <label htmlFor="regUser">Usuário *</label>
-                <input type="text" id="regUser" required placeholder="Nome de usuário" value={reg.user} onChange={e => setReg({ ...reg, user: e.target.value })} />
+                <label htmlFor="regCPF">CPF *</label>
+                <input type="text" id="regCPF" required maxLength={14} placeholder="000.000.000-00" value={reg.cpf} onChange={e => setReg({ ...reg, cpf: maskCPF(e.target.value) })} />
               </div>
               <div className="form-group">
-                <label htmlFor="regCPF">CPF *</label>
-                <input type="text" id="regCPF" required placeholder="000.000.000-00" value={reg.cpf} onChange={e => setReg({ ...reg, cpf: e.target.value })} />
+                <label htmlFor="regDataNascimento">Data de Nascimento *</label>
+                <input type="date" id="regDataNascimento" required value={reg.dataNascimento} onChange={e => setReg({ ...reg, dataNascimento: e.target.value })} />
+              </div>
+              <div className="form-group">
+                <label htmlFor="regSexo">Sexo *</label>
+                <select id="regSexo" required value={reg.sexo} onChange={e => setReg({ ...reg, sexo: e.target.value })}>
+                  <option value="">Selecione</option>
+                  <option value="Masculino">Masculino</option>
+                  <option value="Feminino">Feminino</option>
+                  <option value="Outro">Outro</option>
+                </select>
               </div>
               <div className="form-group">
                 <label htmlFor="regTelefone">Telefone *</label>
-                <input type="tel" id="regTelefone" required placeholder="(11) 99999-0000" value={reg.telefone} onChange={e => setReg({ ...reg, telefone: e.target.value })} />
+                <input type="tel" id="regTelefone" required maxLength={16} placeholder="(11) 99999-0000" value={reg.telefone} onChange={e => setReg({ ...reg, telefone: maskTelefone(e.target.value) })} />
               </div>
               <div className="form-group">
                 <label htmlFor="regCEP">CEP *</label>
-                <input type="text" id="regCEP" required placeholder="00000-000" value={reg.cep} onChange={e => setReg({ ...reg, cep: e.target.value })} />
+                <input type="text" id="regCEP" required maxLength={9} placeholder="00000-000" value={reg.cep} onChange={e => setReg({ ...reg, cep: maskCEP(e.target.value) })} />
               </div>
               <div className="form-group">
                 <label htmlFor="regRua">Rua *</label>
@@ -184,7 +219,7 @@ export default function LoginPage() {
                 <label htmlFor="regComplemento">Complemento</label>
                 <input type="text" id="regComplemento" placeholder="Apto, bloco, etc." value={reg.complemento} onChange={e => setReg({ ...reg, complemento: e.target.value })} />
               </div>
-              <button type="submit" className="btn" disabled={loading}>{loading ? 'Cadastrando...' : 'Cadastrar'}</button>
+              <button type="submit" className="btn-primary" disabled={loading}>{loading ? 'Cadastrando...' : 'Cadastrar'}</button>
             </form>
           )}
 

@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom'
 import { API } from '../../infrastructure/api/apiClient'
 import { displayPrice } from '../../application/services/priceService'
 import type { Produto } from '../../domain/produto'
@@ -9,12 +10,16 @@ interface Props {
 }
 
 export default function ProductCard({ produto, favoritado, onToggleFavorite }: Props) {
+  const navigate = useNavigate()
   const tags = [produto.categoria, produto.cidade, produto.tipo].filter(Boolean) as string[]
   const imagens = produto.imagens ? produto.imagens.split(';').filter(Boolean) : []
   const primeiraImagem = imagens[0]
 
   return (
-    <div className="product-card">
+    <div className="product-card" onClick={(e) => {
+      if ((e.target as HTMLElement).closest('.favorite-btn')) return
+      navigate('/produto/' + produto.id)
+    }}>
       {primeiraImagem && (
         <div className="product-image">
           <img src={API + '/Upload/' + primeiraImagem} alt={produto.nome} />
@@ -24,8 +29,8 @@ export default function ProductCard({ produto, favoritado, onToggleFavorite }: P
         <h3>{produto.nome}</h3>
         {onToggleFavorite && (
           <button
-            className={`favorite-btn ${favoritado ? 'favoritado' : ''}`}
-            onClick={(e) => { e.stopPropagation(); onToggleFavorite(produto.id, !!favoritado) }}
+            className={'favorite-btn' + (favoritado ? ' favoritado' : '')}
+            onClick={() => onToggleFavorite(produto.id, !!favoritado)}
             title={favoritado ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
           >
             {favoritado ? '❤' : '♡'}
