@@ -8,18 +8,20 @@ import type { Usuario } from '../../domain/usuario'
 const fields: { key: keyof Usuario; label: string }[] = [
   { key: 'nomeUsuario', label: 'Nome' },
   { key: 'email', label: 'E-mail' },
-  { key: 'user', label: 'Usuário' },
   { key: 'cpf', label: 'CPF' },
   { key: 'dataNascimento', label: 'Data de Nascimento' },
   { key: 'sexo', label: 'Sexo' },
   { key: 'telefone', label: 'Telefone' },
-  { key: 'contatoOpcional', label: 'Contato Opcional' },
   { key: 'cep', label: 'CEP' },
   { key: 'rua', label: 'Rua' },
   { key: 'numeroResidencia', label: 'Número' },
   { key: 'bairro', label: 'Bairro' },
   { key: 'complemento', label: 'Complemento' },
 ]
+
+function displayValue(usuario: Usuario, key: keyof Usuario): string {
+  return (usuario[key] as string) || '-'
+}
 
 export default function ProfilePage() {
   const navigate = useNavigate()
@@ -49,7 +51,7 @@ export default function ProfilePage() {
               {fields.map(f => (
                 <div key={f.key} className="profile-field">
                   <span className="profile-label">{f.label}</span>
-                  <span className="profile-value">{(usuario[f.key] as string) || '-'}</span>
+                  <span className="profile-value">{displayValue(usuario, f.key)}</span>
                 </div>
               ))}
             </div>

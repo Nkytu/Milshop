@@ -2,7 +2,6 @@ namespace Milshop.Application.DTOs.Usuario;
 
 public record UsuarioUpdateRequest(
     string NomeUsuario,
-    string User,
     string CPF,
     string DataNascimento,
     string Sexo,

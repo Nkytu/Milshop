@@ -85,7 +85,7 @@ public class UsuarioController : ControllerBase
     private static UsuarioResponse MapToResponse(Usuario u)
     {
         return new UsuarioResponse(
-            u.Id, u.Email ?? "", u.User, u.NomeUsuario, u.CPF, u.DataNascimento,
+            u.Id, u.Email ?? "", u.NomeUsuario, u.CPF, u.DataNascimento,
             u.Sexo, u.Telefone, u.CEP, u.Rua,
             u.NumeroResidencia, u.Bairro, u.Complemento);
     }

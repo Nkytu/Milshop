@@ -64,7 +64,9 @@ public class ProdutoController : ControllerBase
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<Produto>> GetById(Guid id)
     {
-        var produto = await _context.Produtos.FindAsync(id);
+        var produto = await _context.Produtos
+            .Include(p => p.Usuario)
+            .FirstOrDefaultAsync(p => p.Id == id);
         if (produto == null) return NotFound();
         return produto;
     }

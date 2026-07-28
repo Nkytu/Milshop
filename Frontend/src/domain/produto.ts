@@ -9,4 +9,13 @@ export interface Produto {
   tipo?: string
   destaque?: boolean
   imagens?: string
+  usuarioId?: string
+  criadoEm?: string
+  usuario?: {
+    id: string
+    nomeUsuario: string
+    email: string
+    telefone: string
+    cpf: string
+  }
 }
