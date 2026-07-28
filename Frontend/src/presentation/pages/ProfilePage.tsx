@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Header from '../components/Header'
+import Footer from '../components/Footer'
 import { apiFetchAuth } from '../../infrastructure/api/apiClient'
 import { isAuthenticated } from '../../infrastructure/auth/authStorage'
 import type { Usuario } from '../../domain/usuario'
@@ -58,6 +59,7 @@ export default function ProfilePage() {
           )}
         </div>
       </main>
+      <Footer />
     </>
   )
 }

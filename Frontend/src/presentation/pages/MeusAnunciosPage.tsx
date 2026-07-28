@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import Header from '../components/Header'
+import Footer from '../components/Footer'
 import ProductCard from '../components/ProductCard'
 import type { Produto } from '../../domain/produto'
 import { apiFetchAuth, API } from '../../infrastructure/api/apiClient'
@@ -99,6 +100,7 @@ export default function MeusAnunciosPage() {
           )}
         </div>
       </main>
+      <Footer />
     </>
   )
 }

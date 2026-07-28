@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import Header from '../components/Header'
+import Footer from '../components/Footer'
 import Sidebar, { type FilterValues } from '../components/Sidebar'
 import ProductCard from '../components/ProductCard'
 import type { Produto } from '../../domain/produto'
@@ -112,6 +113,7 @@ export default function HomePage() {
           )}
         </section>
       </main>
+      <Footer />
     </>
   )
 }
