@@ -148,22 +148,62 @@ body {
     background: linear-gradient(135deg, #fffbeb, #fef3c7);
     border: 1.5px solid #fde68a;
     border-radius: var(--radius);
-    padding: 1.5rem;
-    margin-bottom: 2rem;
+    padding: 0.75rem;
+    margin-bottom: 1rem;
 }
 
 .destaque-box .section-title {
     margin-top: 0;
+    margin-bottom: 0.75rem;
     color: #92400e;
+    font-size: 1rem;
 }
 
 .destaque-box .product-grid {
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 0.5rem;
+}
+
+.destaque-box .product-card {
+    padding: 0.5rem;
 }
 
 .destaque-box .product-card .product-image {
-    height: 140px;
+    height: 100px;
+    margin: -0.5rem -0.5rem 0.5rem -0.5rem;
+    width: calc(100% + 1rem);
+}
+
+.destaque-box .product-card .desc {
+    font-size: 0.8rem;
+    -webkit-line-clamp: 1;
+    margin-bottom: 0.4rem;
+}
+
+.destaque-box .product-card .meta {
+    margin-bottom: 0.4rem;
+    gap: 0.25rem;
+}
+
+.destaque-box .product-card .meta span {
+    font-size: 0.7rem;
+    padding: 0.15rem 0.4rem;
+}
+
+.destaque-box .product-card .bottom {
+    padding-top: 0.4rem;
+}
+
+.destaque-box .product-card .price {
+    font-size: 0.95rem;
+}
+
+.destaque-box .product-card .stock {
+    font-size: 0.7rem;
+}
+
+.destaque-box .favorite-btn {
+    font-size: 1rem;
 }
 
 .empty-state {
@@ -1210,6 +1250,57 @@ body {
 .footer-bottom p {
     font-size: 0.8rem;
     color: rgba(255,255,255,0.4);
+}
+
+/* ========== PAGINATION ========== */
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  margin-top: 2rem;
+  padding: 0.75rem 0;
+}
+
+.pagination-btn {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 0.6rem;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pagination-btn:hover:not(:disabled):not(.active) {
+  border-color: #003cff;
+  color: #003cff;
+}
+
+.pagination-btn.active {
+  background: #003cff;
+  border-color: #003cff;
+  color: #fff;
+  font-weight: 600;
+}
+
+.pagination-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pagination-dots {
+  padding: 0 0.2rem;
+  color: var(--muted);
+  font-size: 0.85rem;
 }
 
 /* ========== RESPONSIVE ========== */

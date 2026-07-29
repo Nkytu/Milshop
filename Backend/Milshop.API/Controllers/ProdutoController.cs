@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Milshop.Application.DTOs.Produto;
+using Milshop.Application.DTOs.Shared;
 using Milshop.Domain.Entities;
 using Milshop.Infrastructure.Data;
 
@@ -20,13 +21,15 @@ public class ProdutoController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<List<Produto>>> GetAll(
+    public async Task<ActionResult<PagedResult<Produto>>> GetAll(
         [FromQuery] string? pesquisa,
         [FromQuery] string? categoria,
         [FromQuery] string? cidade,
         [FromQuery] string? tipo,
         [FromQuery] decimal? valorMin,
-        [FromQuery] decimal? valorMax)
+        [FromQuery] decimal? valorMax,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 10)
     {
         var query = _context.Produtos.AsQueryable();
 
@@ -48,7 +51,19 @@ public class ProdutoController : ControllerBase
         if (valorMax.HasValue)
             query = query.Where(p => p.Preco <= valorMax.Value);
 
-        return await query.ToListAsync();
+        var total = await query.CountAsync();
+        var items = await query
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return new PagedResult<Produto>
+        {
+            Items = items,
+            Total = total,
+            Page = page,
+            PageSize = pageSize
+        };
     }
 
     [HttpGet("destaques")]

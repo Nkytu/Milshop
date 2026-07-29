@@ -3,6 +3,11 @@ import type { Produto } from '../../domain/produto'
 
 export const API = '/api'
 
+async function apiFetchBody(res: Response) {
+  const text = await res.text()
+  return text ? JSON.parse(text) : null
+}
+
 export async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
   const res = await fetch(API + path, {
     ...options,
@@ -11,8 +16,8 @@ export async function apiFetch<T>(path: string, options?: RequestInit): Promise<
       ...options?.headers,
     },
   })
-  const data = await res.json()
-  if (!res.ok) throw data
+  const data = await apiFetchBody(res)
+  if (!res.ok) throw data ?? new Error(String(res.status))
   return data as T
 }
 
@@ -26,8 +31,8 @@ export async function apiFetchAuth<T>(path: string, options?: RequestInit): Prom
       ...options?.headers,
     },
   })
-  const data = await res.json()
-  if (!res.ok) throw data
+  const data = await apiFetchBody(res)
+  if (!res.ok) throw data ?? new Error(String(res.status))
   return data as T
 }
 

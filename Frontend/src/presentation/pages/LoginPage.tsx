@@ -17,6 +17,7 @@ export default function LoginPage() {
   const [loginEmail, setLoginEmail] = useState('')
   const [step, setStep] = useState<'email' | 'token'>('email')
   const [loginToken, setLoginToken] = useState('')
+  const [remember, setRemember] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
@@ -26,7 +27,7 @@ export default function LoginPage() {
   })
 
   function onAuthSuccess(data: AuthResponse) {
-    setToken(data.token)
+    setToken(data.token, remember)
     navigate('/home')
   }
 
@@ -160,6 +161,10 @@ export default function LoginPage() {
                         value={loginToken} onChange={e => setLoginToken(e.target.value)}
                       />
                     </div>
+                    <div className="form-group" style={{ flexDirection: 'row', alignItems: 'center', gap: '0.5rem' }}>
+                      <input type="checkbox" id="remember" checked={remember} onChange={e => setRemember(e.target.checked)} style={{ width: 'auto' }} />
+                      <label htmlFor="remember" style={{ margin: 0, textTransform: 'none', letterSpacing: 0 }}>Manter login</label>
+                    </div>
                     <button type="submit" className="btn-primary" disabled={loading}>{loading ? 'Validando...' : 'Entrar'}</button>
                   </form>
                   <button className="btn-outline" onClick={() => { setStep('email'); setError('') }}>Alterar e-mail</button>
@@ -218,6 +223,10 @@ export default function LoginPage() {
               <div className="form-group">
                 <label htmlFor="regComplemento">Complemento</label>
                 <input type="text" id="regComplemento" placeholder="Apto, bloco, etc." value={reg.complemento} onChange={e => setReg({ ...reg, complemento: e.target.value })} />
+              </div>
+              <div className="form-group" style={{ flexDirection: 'row', alignItems: 'center', gap: '0.5rem', marginTop: '0.5rem' }}>
+                <input type="checkbox" id="rememberReg" checked={remember} onChange={e => setRemember(e.target.checked)} style={{ width: 'auto' }} />
+                <label htmlFor="rememberReg" style={{ margin: 0, textTransform: 'none', letterSpacing: 0 }}>Manter login</label>
               </div>
               <button type="submit" className="btn-primary" disabled={loading}>{loading ? 'Cadastrando...' : 'Cadastrar'}</button>
             </form>
