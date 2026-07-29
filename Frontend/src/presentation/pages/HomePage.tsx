@@ -4,6 +4,8 @@ import Footer from '../components/Footer'
 import Sidebar, { type FilterValues } from '../components/Sidebar'
 import ProductCard from '../components/ProductCard'
 import type { Produto } from '../../domain/produto'
+import type { PagedResult } from '../../domain/pagedResult'
+import Pagination from '../components/Pagination'
 import { API, apiListFavoritos, apiAddFavorito, apiRemoveFavorito } from '../../infrastructure/api/apiClient'
 import { isAuthenticated } from '../../infrastructure/auth/authStorage'
 
@@ -13,6 +15,8 @@ export default function HomePage() {
   const [loading, setLoading] = useState(true)
   const [filters, setFilters] = useState<FilterValues | null>(null)
   const [favoritosIds, setFavoritosIds] = useState<Set<string>>(new Set())
+  const [page, setPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(1)
 
   const carregarFavoritos = useCallback(async () => {
     if (!isAuthenticated()) return
@@ -34,7 +38,7 @@ export default function HomePage() {
     }
   }, [])
 
-  const carregar = useCallback(async (f: FilterValues | null) => {
+  const carregar = useCallback(async (f: FilterValues | null, p: number) => {
     setLoading(true)
     try {
       const params = new URLSearchParams()
@@ -44,20 +48,29 @@ export default function HomePage() {
       if (f?.tipo) params.set('tipo', f.tipo)
       if (f?.valorMin) params.set('valorMin', f.valorMin)
       if (f?.valorMax) params.set('valorMax', f.valorMax)
+      params.set('page', String(p))
+      params.set('pageSize', '10')
       const qs = params.toString()
-      const res = await fetch(API + '/Produto' + (qs ? '?' + qs : ''))
-      const data: Produto[] = await res.json()
-      setProdutos(Array.isArray(data) ? data : [])
+      const res = await fetch(API + '/Produto?' + qs)
+      const data: PagedResult<Produto> = await res.json()
+      setProdutos(Array.isArray(data.items) ? data.items : [])
+      setTotalPages(data.totalPages)
     } catch {
       setProdutos([])
+      setTotalPages(1)
     } finally {
       setLoading(false)
     }
   }, [])
 
-  useEffect(() => { carregar(filters) }, [filters, carregar])
+  useEffect(() => { carregar(filters, page) }, [filters, page, carregar])
   useEffect(() => { carregarFavoritos() }, [carregarFavoritos])
   useEffect(() => { if (!filters) carregarDestaques() }, [filters, carregarDestaques])
+
+  function handlePageChange(newPage: number) {
+    setPage(newPage)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
   async function handleToggleFavorite(produtoId: string, favoritado: boolean) {
     try {
@@ -77,7 +90,7 @@ export default function HomePage() {
     <>
       <Header />
       <main className="container">
-        <Sidebar onFilter={setFilters} />
+        <Sidebar onFilter={(f) => { setFilters(f); setPage(1) }} />
         <section className="content" id="produtos">
           {!filters && destaques.length > 0 && (
             <section className="destaque-box">
@@ -111,6 +124,7 @@ export default function HomePage() {
               ))}
             </div>
           )}
+          <Pagination page={page} totalPages={totalPages} onPageChange={handlePageChange} />
         </section>
       </main>
       <Footer />
