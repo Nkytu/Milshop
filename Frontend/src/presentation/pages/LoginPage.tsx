@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { apiFetch } from '../../infrastructure/api/apiClient'
 import { setToken } from '../../infrastructure/auth/authStorage'
-import { maskCPF, maskTelefone, maskCEP, onlyDigits, isValidCPF, isValidTelefone, isValidCEP } from '../../application/services/formatService'
+import { maskCPF, maskTelefone, maskCEP, onlyDigits, isValidCPF, isValidTelefone, isValidCEP, maskData, dataToISO } from '../../application/services/formatService'
 
 interface AuthResponse {
   token: string
@@ -86,7 +86,7 @@ export default function LoginPage() {
           userName: reg.email.split('@')[0],
           nomeUsuario: reg.nome,
           cpf: onlyDigits(reg.cpf),
-          dataNascimento: reg.dataNascimento,
+          dataNascimento: dataToISO(reg.dataNascimento),
           sexo: reg.sexo,
           telefone: onlyDigits(reg.telefone),
           cep: onlyDigits(reg.cep),
@@ -189,7 +189,7 @@ export default function LoginPage() {
               </div>
               <div className="form-group">
                 <label htmlFor="regDataNascimento">Data de Nascimento *</label>
-                <input type="date" id="regDataNascimento" required value={reg.dataNascimento} onChange={e => setReg({ ...reg, dataNascimento: e.target.value })} />
+                <input type="text" id="regDataNascimento" required maxLength={10} inputMode="numeric" placeholder="dd/mm/aaaa" value={reg.dataNascimento} onChange={e => setReg({ ...reg, dataNascimento: maskData(e.target.value) })} />
               </div>
               <div className="form-group">
                 <label htmlFor="regSexo">Sexo *</label>

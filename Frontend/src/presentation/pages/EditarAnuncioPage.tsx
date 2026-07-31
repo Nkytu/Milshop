@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
 import { apiFetchAuth, API } from '../../infrastructure/api/apiClient'
+import { getToken } from '../../infrastructure/auth/authStorage'
 import { formatPrice, parsePrice } from '../../application/services/priceService'
 
 interface ProdutoForm {
@@ -90,7 +91,7 @@ export default function EditarAnuncioPage() {
       if (novosArquivos.length > 0) {
         const formData = new FormData()
         novosArquivos.forEach(f => formData.append('files', f))
-        const token = localStorage.getItem('jwt')
+        const token = getToken()
         const uploadRes = await fetch(API + '/Upload', {
           method: 'POST',
           headers: token ? { Authorization: 'Bearer ' + token } : {},
@@ -105,7 +106,7 @@ export default function EditarAnuncioPage() {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          ...(localStorage.getItem('jwt') ? { Authorization: 'Bearer ' + localStorage.getItem('jwt') } : {}),
+          ...(getToken() ? { Authorization: 'Bearer ' + getToken() } : {}),
         },
         body: JSON.stringify({
           nome: form.nome.trim(),

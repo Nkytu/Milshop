@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Milshop_Core/Milshop_Core.csproj" />
+  <Project Path="Milshop_Db/Milshop_Db.csproj" />
+  <Project Path="Milshop_API/Milshop_Api.csproj" />
+</Solution>

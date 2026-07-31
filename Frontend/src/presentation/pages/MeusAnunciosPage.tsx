@@ -5,6 +5,7 @@ import Footer from '../components/Footer'
 import ProductCard from '../components/ProductCard'
 import type { Produto } from '../../domain/produto'
 import { apiFetchAuth, API } from '../../infrastructure/api/apiClient'
+import { getToken } from '../../infrastructure/auth/authStorage'
 
 export default function MeusAnunciosPage() {
   const [produtos, setProdutos] = useState<Produto[]>([])
@@ -29,7 +30,7 @@ export default function MeusAnunciosPage() {
     if (!confirm('Tem certeza que deseja excluir este anúncio?')) return
     setExcluindo(id)
     try {
-      const token = localStorage.getItem('jwt')
+      const token = getToken()
       const res = await fetch(API + '/Produto/' + id, {
         method: 'DELETE',
         headers: {

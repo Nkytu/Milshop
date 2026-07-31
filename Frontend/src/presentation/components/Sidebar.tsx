@@ -14,11 +14,6 @@ export interface FilterValues {
   valorMax: string
 }
 
-interface Produto {
-  categoria?: string
-  tipo?: string
-}
-
 export default function Sidebar({ onFilter }: SidebarProps) {
   const [categorias, setCategorias] = useState<string[]>([])
   const [tipos, setTipos] = useState<string[]>([])
@@ -27,14 +22,11 @@ export default function Sidebar({ onFilter }: SidebarProps) {
   })
 
   useEffect(() => {
-    fetch(API + '/Produto')
+    fetch(API + '/Produto/filtros')
       .then(res => res.json())
-      .then((produtos: Produto[]) => {
-        if (!Array.isArray(produtos)) return
-        const cats = [...new Set(produtos.map(p => p.categoria).filter(Boolean) as string[])].sort()
-        const ts = [...new Set(produtos.map(p => p.tipo).filter(Boolean) as string[])].sort()
-        setCategorias(cats)
-        setTipos(ts)
+      .then((data: { categorias: string[], tipos: string[] }) => {
+        if (data && Array.isArray(data.categorias)) setCategorias(data.categorias)
+        if (data && Array.isArray(data.tipos)) setTipos(data.tipos)
       })
       .catch(() => {})
   }, [])

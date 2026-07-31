@@ -5,6 +5,7 @@ import Footer from '../components/Footer'
 import { apiFetchAuth } from '../../infrastructure/api/apiClient'
 import { isAuthenticated } from '../../infrastructure/auth/authStorage'
 import type { Usuario } from '../../domain/usuario'
+import { formatDate } from '../../application/services/formatService'
 
 const fields: { key: keyof Usuario; label: string }[] = [
   { key: 'nomeUsuario', label: 'Nome' },
@@ -21,7 +22,9 @@ const fields: { key: keyof Usuario; label: string }[] = [
 ]
 
 function displayValue(usuario: Usuario, key: keyof Usuario): string {
-  return (usuario[key] as string) || '-'
+  const value = (usuario[key] as string) || '-'
+  if (value === '-') return value
+  return key === 'dataNascimento' ? formatDate(value) : value
 }
 
 export default function ProfilePage() {

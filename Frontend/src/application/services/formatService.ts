@@ -36,6 +36,27 @@ export function onlyDigits(value: string): string {
   return value.replace(/\D/g, '')
 }
 
+export function maskData(value: string): string {
+  const digits = value.replace(/\D/g, '').slice(0, 8)
+  let result = ''
+  for (let i = 0; i < digits.length; i++) {
+    if (i === 2 || i === 4) result += '/'
+    result += digits[i]
+  }
+  return result
+}
+
+export function dataToISO(value: string): string {
+  const match = value.match(/^(\d{2})\/(\d{2})\/(\d{4})$/)
+  return match ? `${match[3]}-${match[2]}-${match[1]}` : value
+}
+
+export function formatDate(value: string): string {
+  const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  if (!match) return value
+  return `${match[3]}/${match[2]}/${match[1]}`
+}
+
 export function isValidCPF(cpf: string): boolean {
   const digits = onlyDigits(cpf)
   if (digits.length !== 11) return false
