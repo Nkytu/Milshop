@@ -166,6 +166,8 @@ body {
 
 .destaque-box .product-card {
     padding: 0.5rem;
+    display: block;
+    height: auto;
 }
 
 .destaque-box .product-card .product-image {
@@ -312,7 +314,8 @@ body {
 
 .product-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    grid-template-columns: repeat(3, minmax(200px, 280px));
+    justify-content: center;
     gap: 1.25rem;
 }
 
@@ -324,6 +327,9 @@ body {
     overflow: hidden;
     transition: all 0.25s ease;
     box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    height: 370px;
 }
 
 .product-card:hover {
@@ -334,7 +340,7 @@ body {
 .product-image {
     margin: -1rem -1rem 0.75rem -1rem;
     width: calc(100% + 2rem);
-    height: 200px;
+    height: 170px;
     background: #f1f5f9;
     overflow: hidden;
     position: relative;
@@ -424,6 +430,7 @@ body {
     align-items: center;
     border-top: 1px solid var(--border);
     padding-top: 0.75rem;
+    margin-top: auto;
 }
 
 .product-card .price {
@@ -1318,7 +1325,8 @@ body {
     }
 
     .product-grid {
-        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        grid-template-columns: repeat(3, minmax(160px, 200px));
+        justify-content: center;
         gap: 1rem;
     }
 

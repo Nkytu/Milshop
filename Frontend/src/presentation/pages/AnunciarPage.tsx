@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
 import { apiFetchAuth, API } from '../../infrastructure/api/apiClient'
+import { getToken } from '../../infrastructure/auth/authStorage'
 import { formatPrice, parsePrice } from '../../application/services/priceService'
 
 export default function AnunciarPage() {
@@ -62,7 +63,7 @@ export default function AnunciarPage() {
       if (arquivos.length > 0) {
         const formData = new FormData()
         arquivos.forEach(f => formData.append('files', f))
-        const token = localStorage.getItem('jwt')
+        const token = getToken()
         const uploadRes = await fetch(API + '/Upload', {
           method: 'POST',
           headers: token ? { Authorization: 'Bearer ' + token } : {},

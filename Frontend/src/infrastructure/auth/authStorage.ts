@@ -1,9 +1,5 @@
 const JWT_KEY = 'jwt'
 
-function storage() {
-  return sessionStorage.getItem(JWT_KEY + '_remember') === 'true' ? localStorage : sessionStorage
-}
-
 export function getToken(): string | null {
   return localStorage.getItem(JWT_KEY) || sessionStorage.getItem(JWT_KEY)
 }
