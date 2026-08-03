@@ -1,15 +1,15 @@
 ﻿USE [milshop2];
-CREATE TABLE [AspNetRoles] (
+CREATE TABLE [tb_roles] (
     [Id] nvarchar(450) NOT NULL,
     [Name] nvarchar(256) NULL,
     [NormalizedName] nvarchar(256) NULL,
     [ConcurrencyStamp] nvarchar(max) NULL,
-    CONSTRAINT [PK_AspNetRoles] PRIMARY KEY ([Id])
+    CONSTRAINT [PK_tb_roles] PRIMARY KEY ([Id])
 );
 GO
 
 
-CREATE TABLE [AspNetUsers] (
+CREATE TABLE [tb_usuarios] (
     [Id] nvarchar(450) NOT NULL,
     [NomeUsuario] nvarchar(max) NOT NULL,
     [CPF] nvarchar(max) NOT NULL,
@@ -36,66 +36,66 @@ CREATE TABLE [AspNetUsers] (
     [LockoutEnd] datetimeoffset NULL,
     [LockoutEnabled] bit NOT NULL,
     [AccessFailedCount] int NOT NULL,
-    CONSTRAINT [PK_AspNetUsers] PRIMARY KEY ([Id])
+    CONSTRAINT [PK_tb_usuarios] PRIMARY KEY ([Id])
 );
 GO
 
 
-CREATE TABLE [AspNetRoleClaims] (
+CREATE TABLE [tb_role_claims] (
     [Id] int NOT NULL IDENTITY,
     [RoleId] nvarchar(450) NOT NULL,
     [ClaimType] nvarchar(max) NULL,
     [ClaimValue] nvarchar(max) NULL,
-    CONSTRAINT [PK_AspNetRoleClaims] PRIMARY KEY ([Id]),
-    CONSTRAINT [FK_AspNetRoleClaims_AspNetRoles_RoleId] FOREIGN KEY ([RoleId]) REFERENCES [AspNetRoles] ([Id]) ON DELETE CASCADE
+    CONSTRAINT [PK_tb_role_claims] PRIMARY KEY ([Id]),
+    CONSTRAINT [FK_tb_role_claims_tb_roles_RoleId] FOREIGN KEY ([RoleId]) REFERENCES [tb_roles] ([Id]) ON DELETE CASCADE
 );
 GO
 
 
-CREATE TABLE [AspNetUserClaims] (
+CREATE TABLE [tb_user_claims] (
     [Id] int NOT NULL IDENTITY,
     [UserId] nvarchar(450) NOT NULL,
     [ClaimType] nvarchar(max) NULL,
     [ClaimValue] nvarchar(max) NULL,
-    CONSTRAINT [PK_AspNetUserClaims] PRIMARY KEY ([Id]),
-    CONSTRAINT [FK_AspNetUserClaims_AspNetUsers_UserId] FOREIGN KEY ([UserId]) REFERENCES [AspNetUsers] ([Id]) ON DELETE CASCADE
+    CONSTRAINT [PK_tb_user_claims] PRIMARY KEY ([Id]),
+    CONSTRAINT [FK_tb_user_claims_tb_usuarios_UserId] FOREIGN KEY ([UserId]) REFERENCES [tb_usuarios] ([Id]) ON DELETE CASCADE
 );
 GO
 
 
-CREATE TABLE [AspNetUserLogins] (
+CREATE TABLE [tb_user_logins] (
     [LoginProvider] nvarchar(450) NOT NULL,
     [ProviderKey] nvarchar(450) NOT NULL,
     [ProviderDisplayName] nvarchar(max) NULL,
     [UserId] nvarchar(450) NOT NULL,
-    CONSTRAINT [PK_AspNetUserLogins] PRIMARY KEY ([LoginProvider], [ProviderKey]),
-    CONSTRAINT [FK_AspNetUserLogins_AspNetUsers_UserId] FOREIGN KEY ([UserId]) REFERENCES [AspNetUsers] ([Id]) ON DELETE CASCADE
+    CONSTRAINT [PK_tb_user_logins] PRIMARY KEY ([LoginProvider], [ProviderKey]),
+    CONSTRAINT [FK_tb_user_logins_tb_usuarios_UserId] FOREIGN KEY ([UserId]) REFERENCES [tb_usuarios] ([Id]) ON DELETE CASCADE
 );
 GO
 
 
-CREATE TABLE [AspNetUserRoles] (
+CREATE TABLE [tb_user_roles] (
     [UserId] nvarchar(450) NOT NULL,
     [RoleId] nvarchar(450) NOT NULL,
-    CONSTRAINT [PK_AspNetUserRoles] PRIMARY KEY ([UserId], [RoleId]),
-    CONSTRAINT [FK_AspNetUserRoles_AspNetRoles_RoleId] FOREIGN KEY ([RoleId]) REFERENCES [AspNetRoles] ([Id]) ON DELETE CASCADE,
-    CONSTRAINT [FK_AspNetUserRoles_AspNetUsers_UserId] FOREIGN KEY ([UserId]) REFERENCES [AspNetUsers] ([Id]) ON DELETE CASCADE
+    CONSTRAINT [PK_tb_user_roles] PRIMARY KEY ([UserId], [RoleId]),
+    CONSTRAINT [FK_tb_user_roles_tb_roles_RoleId] FOREIGN KEY ([RoleId]) REFERENCES [tb_roles] ([Id]) ON DELETE CASCADE,
+    CONSTRAINT [FK_tb_user_roles_tb_usuarios_UserId] FOREIGN KEY ([UserId]) REFERENCES [tb_usuarios] ([Id]) ON DELETE CASCADE
 );
 GO
 
 
-CREATE TABLE [AspNetUserTokens] (
+CREATE TABLE [tb_user_tokens] (
     [UserId] nvarchar(450) NOT NULL,
     [LoginProvider] nvarchar(450) NOT NULL,
     [Name] nvarchar(450) NOT NULL,
     [Value] nvarchar(max) NULL,
-    CONSTRAINT [PK_AspNetUserTokens] PRIMARY KEY ([UserId], [LoginProvider], [Name]),
-    CONSTRAINT [FK_AspNetUserTokens_AspNetUsers_UserId] FOREIGN KEY ([UserId]) REFERENCES [AspNetUsers] ([Id]) ON DELETE CASCADE
+    CONSTRAINT [PK_tb_user_tokens] PRIMARY KEY ([UserId], [LoginProvider], [Name]),
+    CONSTRAINT [FK_tb_user_tokens_tb_usuarios_UserId] FOREIGN KEY ([UserId]) REFERENCES [tb_usuarios] ([Id]) ON DELETE CASCADE
 );
 GO
 
 
-CREATE TABLE [Produtos] (
+CREATE TABLE [tb_produtos] (
     [Id] uniqueidentifier NOT NULL,
     [Nome] nvarchar(max) NOT NULL,
     [Descricao] nvarchar(max) NOT NULL,
@@ -109,78 +109,76 @@ CREATE TABLE [Produtos] (
     [Destaque] bit NOT NULL,
     [Imagens] nvarchar(max) NULL,
     [Ativo] bit NOT NULL,
-    CONSTRAINT [PK_Produtos] PRIMARY KEY ([Id]),
-    CONSTRAINT [FK_Produtos_AspNetUsers_UsuarioId] FOREIGN KEY ([UsuarioId]) REFERENCES [AspNetUsers] ([Id]) ON DELETE SET NULL
+    CONSTRAINT [PK_tb_produtos] PRIMARY KEY ([Id]),
+    CONSTRAINT [FK_tb_produtos_tb_usuarios_UsuarioId] FOREIGN KEY ([UsuarioId]) REFERENCES [tb_usuarios] ([Id]) ON DELETE SET NULL
 );
 GO
 
 
-CREATE TABLE [Favoritos] (
+CREATE TABLE [tb_favoritos] (
     [Id] uniqueidentifier NOT NULL,
     [UsuarioId] nvarchar(450) NOT NULL,
     [ProdutoId] uniqueidentifier NOT NULL,
     [CriadoEm] datetime2 NOT NULL,
     [Ativo] bit NOT NULL,
-    CONSTRAINT [PK_Favoritos] PRIMARY KEY ([Id]),
-    CONSTRAINT [FK_Favoritos_AspNetUsers_UsuarioId] FOREIGN KEY ([UsuarioId]) REFERENCES [AspNetUsers] ([Id]) ON DELETE CASCADE,
-    CONSTRAINT [FK_Favoritos_Produtos_ProdutoId] FOREIGN KEY ([ProdutoId]) REFERENCES [Produtos] ([Id]) ON DELETE CASCADE
+    CONSTRAINT [PK_tb_favoritos] PRIMARY KEY ([Id]),
+    CONSTRAINT [FK_tb_favoritos_tb_usuarios_UsuarioId] FOREIGN KEY ([UsuarioId]) REFERENCES [tb_usuarios] ([Id]) ON DELETE CASCADE,
+    CONSTRAINT [FK_tb_favoritos_tb_produtos_ProdutoId] FOREIGN KEY ([ProdutoId]) REFERENCES [tb_produtos] ([Id]) ON DELETE CASCADE
 );
 GO
 
 
-CREATE TABLE [ProdutoImagens] (
+CREATE TABLE [tb_produto_imagens] (
     [Id] uniqueidentifier NOT NULL,
     [ProdutoId] uniqueidentifier NULL,
     [Dados] varbinary(max) NOT NULL,
     [ContentType] nvarchar(max) NOT NULL,
     [Ativo] bit NOT NULL,
-    CONSTRAINT [PK_ProdutoImagens] PRIMARY KEY ([Id]),
-    CONSTRAINT [FK_ProdutoImagens_Produtos_ProdutoId] FOREIGN KEY ([ProdutoId]) REFERENCES [Produtos] ([Id]) ON DELETE SET NULL
+    CONSTRAINT [PK_tb_produto_imagens] PRIMARY KEY ([Id]),
+    CONSTRAINT [FK_tb_produto_imagens_tb_produtos_ProdutoId] FOREIGN KEY ([ProdutoId]) REFERENCES [tb_produtos] ([Id]) ON DELETE SET NULL
 );
 GO
 
 
-CREATE INDEX [IX_AspNetRoleClaims_RoleId] ON [AspNetRoleClaims] ([RoleId]);
+CREATE INDEX [IX_tb_role_claims_RoleId] ON [tb_role_claims] ([RoleId]);
 GO
 
 
-CREATE UNIQUE INDEX [RoleNameIndex] ON [AspNetRoles] ([NormalizedName]) WHERE [NormalizedName] IS NOT NULL;
+CREATE UNIQUE INDEX [IX_tb_roles_NormalizedName] ON [tb_roles] ([NormalizedName]) WHERE [NormalizedName] IS NOT NULL;
 GO
 
 
-CREATE INDEX [IX_AspNetUserClaims_UserId] ON [AspNetUserClaims] ([UserId]);
+CREATE INDEX [IX_tb_user_claims_UserId] ON [tb_user_claims] ([UserId]);
 GO
 
 
-CREATE INDEX [IX_AspNetUserLogins_UserId] ON [AspNetUserLogins] ([UserId]);
+CREATE INDEX [IX_tb_user_logins_UserId] ON [tb_user_logins] ([UserId]);
 GO
 
 
-CREATE INDEX [IX_AspNetUserRoles_RoleId] ON [AspNetUserRoles] ([RoleId]);
+CREATE INDEX [IX_tb_user_roles_RoleId] ON [tb_user_roles] ([RoleId]);
 GO
 
 
-CREATE INDEX [EmailIndex] ON [AspNetUsers] ([NormalizedEmail]);
+CREATE INDEX [IX_tb_usuarios_NormalizedEmail] ON [tb_usuarios] ([NormalizedEmail]);
 GO
 
 
-CREATE UNIQUE INDEX [UserNameIndex] ON [AspNetUsers] ([NormalizedUserName]) WHERE [NormalizedUserName] IS NOT NULL;
+CREATE UNIQUE INDEX [IX_tb_usuarios_NormalizedUserName] ON [tb_usuarios] ([NormalizedUserName]) WHERE [NormalizedUserName] IS NOT NULL;
 GO
 
 
-CREATE INDEX [IX_Favoritos_ProdutoId] ON [Favoritos] ([ProdutoId]);
+CREATE INDEX [IX_tb_favoritos_ProdutoId] ON [tb_favoritos] ([ProdutoId]);
 GO
 
 
-CREATE UNIQUE INDEX [IX_Favoritos_UsuarioId_ProdutoId] ON [Favoritos] ([UsuarioId], [ProdutoId]);
+CREATE UNIQUE INDEX [IX_tb_favoritos_UsuarioId_ProdutoId] ON [tb_favoritos] ([UsuarioId], [ProdutoId]);
 GO
 
 
-CREATE INDEX [IX_ProdutoImagens_ProdutoId] ON [ProdutoImagens] ([ProdutoId]);
+CREATE INDEX [IX_tb_produto_imagens_ProdutoId] ON [tb_produto_imagens] ([ProdutoId]);
 GO
 
 
-CREATE INDEX [IX_Produtos_UsuarioId] ON [Produtos] ([UsuarioId]);
+CREATE INDEX [IX_tb_produtos_UsuarioId] ON [tb_produtos] ([UsuarioId]);
 GO
-
-

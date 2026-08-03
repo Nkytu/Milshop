@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -23,8 +24,17 @@ public class MilshopDbContext : IdentityDbContext<Usuario>
     {
         base.OnModelCreating(builder);
 
+        builder.Entity<Usuario>().ToTable("tb_usuarios");
+        builder.Entity<IdentityRole>().ToTable("tb_roles");
+        builder.Entity<IdentityRoleClaim<string>>().ToTable("tb_role_claims");
+        builder.Entity<IdentityUserClaim<string>>().ToTable("tb_user_claims");
+        builder.Entity<IdentityUserLogin<string>>().ToTable("tb_user_logins");
+        builder.Entity<IdentityUserRole<string>>().ToTable("tb_user_roles");
+        builder.Entity<IdentityUserToken<string>>().ToTable("tb_user_tokens");
+
         builder.Entity<Produto>(e =>
         {
+            e.ToTable("tb_produtos");
             e.Property(p => p.Preco).HasPrecision(18, 2);
             e.HasOne(p => p.Usuario)
              .WithMany()
@@ -38,11 +48,13 @@ public class MilshopDbContext : IdentityDbContext<Usuario>
 
         builder.Entity<ProdutoImagem>(e =>
         {
+            e.ToTable("tb_produto_imagens");
             e.Property(i => i.Dados).HasColumnType("varbinary(max)");
         });
 
         builder.Entity<Favorito>(e =>
         {
+            e.ToTable("tb_favoritos");
             e.HasIndex(f => new { f.UsuarioId, f.ProdutoId }).IsUnique();
             e.HasOne(f => f.Usuario)
              .WithMany()
