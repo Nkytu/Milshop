@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
-using Milshop.Db.Services.Interface;
+using Milshop.Core.Services.Interface;
 
-namespace Milshop.Db.Services;
+namespace Milshop.Api.Services;
 
 public class TokenService : ITokenService
 {

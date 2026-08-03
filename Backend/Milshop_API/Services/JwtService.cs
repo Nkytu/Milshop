@@ -3,9 +3,10 @@ using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
+using Milshop.Core.Services.Interface;
 using Milshop.Db.Model;
 
-namespace Milshop.Core.Security;
+namespace Milshop.Api.Services;
 
 public class JwtService : IJwtService
 {

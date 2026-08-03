@@ -16,6 +16,7 @@ public class Produto : ISoftDelete
     public string? UsuarioId { get; set; }
     public Usuario? Usuario { get; set; }
     public bool Destaque { get; set; } = false;
+    public int Visualizacoes { get; set; } = 0;
     public string? Imagens { get; set; }
     public bool Ativo { get; set; } = true;
     public List<ProdutoImagem> ImagensList { get; set; } = [];

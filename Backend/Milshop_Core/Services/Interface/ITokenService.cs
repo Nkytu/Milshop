@@ -1,4 +1,4 @@
-namespace Milshop.Db.Services.Interface;
+namespace Milshop.Core.Services.Interface;
 
 public interface ITokenService
 {
