@@ -1,4 +1,4 @@
-﻿USE [milshop2];
+﻿USE [milshop2_dev];
 CREATE TABLE [tb_roles] (
     [Id] nvarchar(450) NOT NULL,
     [Name] nvarchar(256) NULL,
