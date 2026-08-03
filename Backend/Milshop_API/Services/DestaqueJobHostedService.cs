@@ -21,7 +21,7 @@ public class DestaqueJobHostedService : BackgroundService
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         var intervaloMinutos = _configuration.GetValue("Destaques:IntervaloMinutos", 60);
-        var qtdDestaques = _configuration.GetValue("Destaques:Quantidade", 8);
+        var qtdDestaques = _configuration.GetValue("Destaques:Quantidade", 4);
 
         using var timer = new PeriodicTimer(TimeSpan.FromMinutes(intervaloMinutos));
 

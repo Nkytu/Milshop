@@ -82,6 +82,23 @@ public class ProdutoRepository : Repository<Produto>, IProdutoRepository
             .ToListAsync();
     }
 
+    public async Task DeleteByUsuarioIdAsync(string usuarioId)
+    {
+        var produtos = await _context.Produtos
+            .Where(p => p.UsuarioId == usuarioId)
+            .Include(p => p.ImagensList)
+            .ToListAsync();
+
+        if (produtos.Count == 0) return;
+
+        var imagens = produtos.SelectMany(p => p.ImagensList).ToList();
+        if (imagens.Count > 0)
+            _context.ProdutoImagens.RemoveRange(imagens);
+
+        _context.Produtos.RemoveRange(produtos);
+        await _context.SaveChangesAsync();
+    }
+
     public override async Task<Produto?> GetByIdAsync(Guid id)
     {
         var produto = await _context.Produtos

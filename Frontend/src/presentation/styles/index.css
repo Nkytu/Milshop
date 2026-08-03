@@ -160,8 +160,20 @@ body {
 }
 
 .destaque-box .product-grid {
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: 0.5rem;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.75rem;
+}
+
+@media (max-width: 900px) {
+    .destaque-box .product-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 520px) {
+    .destaque-box .product-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 .destaque-box .product-card {
@@ -1059,6 +1071,116 @@ body {
     max-width: 60%;
     word-break: break-word;
     font-weight: 500;
+}
+
+.profile-actions {
+    padding-top: 1.25rem;
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+}
+
+.btn-primary-profile {
+    padding: 0.5rem 1.25rem;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.85rem;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all var(--transition);
+}
+
+.btn-primary-profile:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-sm);
+}
+
+.btn-primary-profile:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.btn-outline-profile {
+    padding: 0.5rem 1.25rem;
+    background: transparent;
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 0.85rem;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all var(--transition);
+}
+
+.btn-outline-profile:hover:not(:disabled) {
+    border-color: var(--text-secondary);
+    background: #f8fafc;
+}
+
+.btn-outline-profile:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.profile-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.form-error {
+    margin-top: 0.75rem;
+    font-size: 0.85rem;
+    color: var(--error);
+}
+
+.profile-form .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.profile-form .form-group label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.profile-form .form-group input {
+    padding: 0.6rem 0.8rem;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    outline: none;
+    font-family: inherit;
+    transition: border-color var(--transition), box-shadow var(--transition);
+    background: #fff;
+    color: var(--text);
+}
+
+.profile-form .form-group input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+.btn-danger {
+    padding: 0.5rem 1.25rem;
+    background: var(--error);
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.85rem;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all var(--transition);
+}
+
+.btn-danger:hover {
+    background: #dc2626;
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-sm);
 }
 
 /* ========== ANUNCIAR / EDITAR ========== */

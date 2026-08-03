@@ -1,5 +1,6 @@
 import { getToken } from '../auth/authStorage'
 import type { Produto } from '../../domain/produto'
+import type { Usuario } from '../../domain/usuario'
 
 export const API = '/api'
 
@@ -66,4 +67,25 @@ export async function apiRemoveFavorito(produtoId: string): Promise<void> {
 
 export async function apiListFavoritos(): Promise<Produto[]> {
   return apiFetchAuth<Produto[]>('/Favorito')
+}
+
+export async function apiExcluirConta(): Promise<void> {
+  return apiFetchAuthNoContent('/Usuario/me', { method: 'DELETE' })
+}
+
+export interface UsuarioUpdateRequest {
+  nomeUsuario: string
+  cpf: string
+  dataNascimento: string
+  sexo: string
+  telefone: string
+  cep: string
+  rua: string
+  numeroResidencia: string
+  bairro: string
+  complemento: string
+}
+
+export async function apiAtualizarPerfil(data: UsuarioUpdateRequest): Promise<Usuario> {
+  return apiFetchAuth<Usuario>('/Usuario/me', { method: 'PUT', body: JSON.stringify(data) })
 }

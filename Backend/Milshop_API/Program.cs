@@ -96,6 +96,7 @@ builder.Services.AddScoped<ObterPerfilUsuarioUseCase>();
 builder.Services.AddScoped<AtualizarPerfilUsuarioUseCase>();
 builder.Services.AddScoped<ObterTodosUsuarioUseCase>();
 builder.Services.AddScoped<ObterPorIdUsuarioUseCase>();
+builder.Services.AddScoped<RemoveUsuarioUseCase>();
 
 builder.Services.AddScoped<AdicionarProdutoImagemUseCase>();
 builder.Services.AddScoped<ObterProdutoImagemUseCase>();
@@ -154,5 +155,3 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
-
-public partial class Program { }

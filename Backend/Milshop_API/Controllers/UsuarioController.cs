@@ -15,17 +15,20 @@ public class UsuarioController : ControllerBase
     private readonly AtualizarPerfilUsuarioUseCase _atualizarPerfil;
     private readonly ObterTodosUsuarioUseCase _obterTodos;
     private readonly ObterPorIdUsuarioUseCase _obterPorId;
+    private readonly RemoveUsuarioUseCase _remover;
 
     public UsuarioController(
         ObterPerfilUsuarioUseCase obterPerfil,
         AtualizarPerfilUsuarioUseCase atualizarPerfil,
         ObterTodosUsuarioUseCase obterTodos,
-        ObterPorIdUsuarioUseCase obterPorId)
+        ObterPorIdUsuarioUseCase obterPorId,
+        RemoveUsuarioUseCase remover)
     {
         _obterPerfil = obterPerfil;
         _atualizarPerfil = atualizarPerfil;
         _obterTodos = obterTodos;
         _obterPorId = obterPorId;
+        _remover = remover;
     }
 
     [HttpGet("me")]
@@ -98,5 +101,24 @@ public class UsuarioController : ControllerBase
         {
             return NotFound();
         }
+    }
+
+    [HttpDelete("me")]
+    public async Task<ActionResult> DeleteAccount()
+    {
+        string usuarioId;
+        try
+        {
+            usuarioId = User.GetUsuarioId();
+        }
+        catch (InvalidOperationException)
+        {
+            return Unauthorized();
+        }
+
+        var removido = await _remover.ExecuteAsync(usuarioId);
+        if (!removido) return NotFound();
+
+        return NoContent();
     }
 }

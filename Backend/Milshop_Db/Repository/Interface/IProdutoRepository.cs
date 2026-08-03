@@ -10,5 +10,6 @@ public interface IProdutoRepository : IRepository<Produto>
     Task<List<Produto>> GetDestaquesAsync();
     Task<(List<string> Categorias, List<string> Tipos)> GetFilterValuesAsync();
     Task<List<Produto>> GetByUsuarioIdAsync(string usuarioId);
+    Task DeleteByUsuarioIdAsync(string usuarioId);
     Task AtualizarDestaquesAutomaticosAsync(int qtdDestaques);
 }
