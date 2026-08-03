@@ -37,6 +37,25 @@ public class ProdutoRepository : Repository<Produto>, IProdutoRepository
             .ToListAsync();
     }
 
+    public async Task AtualizarDestaquesAutomaticosAsync(int qtdDestaques)
+    {
+        var idsDestaque = await _context.Produtos
+            .Where(p => p.Ativo)
+            .OrderByDescending(p => p.Visualizacoes)
+            .Take(qtdDestaques)
+            .Select(p => p.Id)
+            .ToListAsync();
+
+        var produtos = await _context.Produtos
+            .Where(p => p.Ativo)
+            .ToListAsync();
+
+        foreach (var produto in produtos)
+            produto.Destaque = idsDestaque.Contains(produto.Id);
+
+        await _context.SaveChangesAsync();
+    }
+
     public async Task<(List<string> Categorias, List<string> Tipos)> GetFilterValuesAsync()
     {
         var categorias = await _context.Produtos
@@ -65,10 +84,18 @@ public class ProdutoRepository : Repository<Produto>, IProdutoRepository
 
     public override async Task<Produto?> GetByIdAsync(Guid id)
     {
-        return await _context.Produtos
+        var produto = await _context.Produtos
             .Where(p => p.Ativo)
             .Include(p => p.Usuario)
             .FirstOrDefaultAsync(p => p.Id == id);
+
+        if (produto is not null)
+        {
+            produto.Visualizacoes++;
+            await _context.SaveChangesAsync();
+        }
+
+        return produto;
     }
 
     private static IQueryable<Produto> ApplyFilters(

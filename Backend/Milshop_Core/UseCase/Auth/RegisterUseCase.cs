@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Milshop.Core.Dto.Auth;
-using Milshop.Core.Security;
-using Milshop.Db.Model;
+using Milshop.Core.Services.Interface;
 
 namespace Milshop.Core.UseCase.Auth;
 

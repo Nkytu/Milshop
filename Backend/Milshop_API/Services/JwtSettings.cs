@@ -1,4 +1,4 @@
-namespace Milshop.Core.Security;
+namespace Milshop.Api.Services;
 
 public class JwtSettings
 {

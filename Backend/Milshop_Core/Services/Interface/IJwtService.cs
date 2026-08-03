@@ -1,6 +1,6 @@
 using Milshop.Db.Model;
 
-namespace Milshop.Core.Security;
+namespace Milshop.Core.Services.Interface;
 
 public interface IJwtService
 {

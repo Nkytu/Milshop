@@ -107,6 +107,7 @@ CREATE TABLE [tb_produtos] (
     [CriadoEm] datetime2 NOT NULL,
     [UsuarioId] nvarchar(450) NULL,
     [Destaque] bit NOT NULL,
+    [Visualizacoes] int NOT NULL,
     [Imagens] nvarchar(max) NULL,
     [Ativo] bit NOT NULL,
     CONSTRAINT [PK_tb_produtos] PRIMARY KEY ([Id]),

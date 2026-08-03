@@ -5,7 +5,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
-using Milshop.Core.Security;
+using Milshop.Api.Services;
+using Milshop.Core.Services.Interface;
 using Milshop.Core.UseCase.Auth;
 using Milshop.Core.UseCase.Favorito;
 using Milshop.Core.UseCase.Produto;
@@ -14,8 +15,6 @@ using Milshop.Core.UseCase.Usuario;
 using Milshop.Db.Model;
 using Milshop.Db.Repository;
 using Milshop.Db.Repository.Interface;
-using Milshop.Db.Services;
-using Milshop.Db.Services.Interface;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -80,6 +79,7 @@ builder.Services.AddScoped<LoginWithTokenUseCase>();
 
 builder.Services.AddScoped<ObterTodosProdutoUseCase>();
 builder.Services.AddScoped<ObterDestaquesProdutoUseCase>();
+builder.Services.AddScoped<AtualizarDestaquesUseCase>();
 builder.Services.AddScoped<ObterFiltrosProdutoUseCase>();
 builder.Services.AddScoped<ObterPorIdProdutoUseCase>();
 builder.Services.AddScoped<ObterMeusProdutoUseCase>();
@@ -99,6 +99,8 @@ builder.Services.AddScoped<ObterPorIdUsuarioUseCase>();
 
 builder.Services.AddScoped<AdicionarProdutoImagemUseCase>();
 builder.Services.AddScoped<ObterProdutoImagemUseCase>();
+
+builder.Services.AddHostedService<DestaqueJobHostedService>();
 
 builder.Services.AddCors(options =>
 {
