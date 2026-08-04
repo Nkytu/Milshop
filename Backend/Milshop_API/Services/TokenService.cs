@@ -21,11 +21,14 @@ public class TokenService : ITokenService
         if (!_store.TryGetValue(email, out var entry))
             return false;
 
-        if (entry.Token != token || DateTime.UtcNow > entry.ExpiresAt)
+        if (DateTime.UtcNow > entry.ExpiresAt)
         {
             _store.TryRemove(email, out _);
             return false;
         }
+
+        if (entry.Token != token)
+            return false;
 
         _store.TryRemove(email, out _);
         return true;
