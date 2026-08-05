@@ -1,6 +1,6 @@
-namespace Milshop.Core.Dto.Shared;
+namespace Milshop.Core.Dto;
 
-public class PagedResult<T>
+public class PaginacaoDto<T>
 {
     public List<T> Items { get; set; } = [];
     public int Total { get; set; }

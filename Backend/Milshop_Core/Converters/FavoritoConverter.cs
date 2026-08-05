@@ -1,4 +1,4 @@
-using Milshop.Core.Dto.Produto;
+using Milshop.Core.Dto;
 using Milshop.Db.Model;
 
 namespace Milshop.Core.Converters;

@@ -13,7 +13,7 @@ import type { Usuario } from '../../domain/usuario'
 import { formatDate } from '../../application/services/formatService'
 
 const editFields: { key: keyof Omit<Usuario, 'id' | 'email'>; label: string }[] = [
-  { key: 'nomeUsuario', label: 'Nome' },
+  { key: 'nome', label: 'Nome' },
   { key: 'cpf', label: 'CPF' },
   { key: 'dataNascimento', label: 'Data de Nascimento' },
   { key: 'sexo', label: 'Sexo' },
@@ -45,7 +45,7 @@ export default function ProfilePage() {
   function startEditing() {
     if (!usuario) return
     setForm({
-      nomeUsuario: usuario.nomeUsuario,
+      nome: usuario.nome,
       cpf: usuario.cpf,
       dataNascimento: usuario.dataNascimento,
       sexo: usuario.sexo,

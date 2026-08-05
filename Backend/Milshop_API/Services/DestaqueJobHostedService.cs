@@ -1,4 +1,4 @@
-using Milshop.Core.UseCase.Produto;
+using Milshop.Core.Services.Interface;
 
 namespace Milshop.Api.Services;
 
@@ -42,9 +42,9 @@ public class DestaqueJobHostedService : BackgroundService
     private async Task ExecutarAsync(int qtdDestaques, CancellationToken cancellationToken)
     {
         using var scope = _scopeFactory.CreateScope();
-        var useCase = scope.ServiceProvider.GetRequiredService<AtualizarDestaquesUseCase>();
+        var useCase = scope.ServiceProvider.GetRequiredService<IAtualizarDestaquesUseCase>();
 
-        await useCase.ExecuteAsync(qtdDestaques);
+        await useCase.ExecutarAsync(qtdDestaques);
         _logger.LogInformation("Destaques automáticos atualizados");
     }
 }

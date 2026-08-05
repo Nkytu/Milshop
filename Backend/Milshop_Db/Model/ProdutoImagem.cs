@@ -1,7 +1,9 @@
+using System.ComponentModel.DataAnnotations.Schema;
 using Milshop.Db.Model.Interface;
 
 namespace Milshop.Db.Model;
 
+[Table("tb_produto_imagens")]
 public class ProdutoImagem : ISoftDelete
 {
     public Guid Id { get; set; } = Guid.NewGuid();

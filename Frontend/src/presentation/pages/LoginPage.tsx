@@ -2,12 +2,12 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { apiFetch } from '../../infrastructure/api/apiClient'
 import { setToken } from '../../infrastructure/auth/authStorage'
-import { maskCPF, maskTelefone, maskCEP, onlyDigits, isValidCPF, isValidTelefone, isValidCEP, maskData, dataToISO } from '../../application/services/formatService'
+import { maskCPF, maskTelefone, maskCEP, onlyDigits, isValidCPF, isValidTelefone, isValidCEP, maskData } from '../../application/services/formatService'
 
 interface AuthResponse {
   token: string
   email: string
-  nomeUsuario: string
+  nome: string
 }
 
 export default function LoginPage() {
@@ -83,10 +83,9 @@ export default function LoginPage() {
         method: 'POST',
         body: JSON.stringify({
           email: reg.email,
-          userName: reg.email.split('@')[0],
-          nomeUsuario: reg.nome,
+          nome: reg.nome,
           cpf: onlyDigits(reg.cpf),
-          dataNascimento: dataToISO(reg.dataNascimento),
+          dataNascimento: onlyDigits(reg.dataNascimento),
           sexo: reg.sexo,
           telefone: onlyDigits(reg.telefone),
           cep: onlyDigits(reg.cep),
@@ -96,7 +95,12 @@ export default function LoginPage() {
           complemento: reg.complemento,
         }),
       })
-      onAuthSuccess(data)
+      if (data.email) {
+        setTab('login')
+        setStep('email')
+        setLoginEmail(data.email)
+        setError('')
+      }
     } catch (err: unknown) {
       const msg = (err as { message?: string }).message
       if (msg) setError(msg)

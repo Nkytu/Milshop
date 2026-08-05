@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using Milshop.Core.Services.Interface;
 
-namespace Milshop.Api.Services;
+namespace Milshop.Core.Services;
 
 public class TokenService : ITokenService
 {
@@ -34,5 +34,15 @@ public class TokenService : ITokenService
         return true;
     }
 
-    private record TokenEntry(string Token, DateTime ExpiresAt);
+    private class TokenEntry
+    {
+        public string Token { get; }
+        public DateTime ExpiresAt { get; }
+
+        public TokenEntry(string token, DateTime expiresAt)
+        {
+            Token = token;
+            ExpiresAt = expiresAt;
+        }
+    }
 }

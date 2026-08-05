@@ -1,8 +1,9 @@
+using Milshop.Core.Services.Interface;
 using Milshop.Db.Repository.Interface;
 
-namespace Milshop.Core.UseCase.Favorito;
+namespace Milshop.Core.UseCase;
 
-public class VerificarFavoritoUseCase
+public class VerificarFavoritoUseCase : IVerificarFavoritoUseCase
 {
     private readonly IFavoritoRepository _favoritoRepository;
 
@@ -11,8 +12,8 @@ public class VerificarFavoritoUseCase
         _favoritoRepository = favoritoRepository;
     }
 
-    public async Task<bool> ExecuteAsync(string usuarioId, Guid produtoId)
+    public async Task<bool> ExecutarAsync(int usuarioId, Guid produtoId)
     {
-        return await _favoritoRepository.ExistsAsync(usuarioId, produtoId);
+        return await _favoritoRepository.ExisteAsync(usuarioId, produtoId);
     }
 }

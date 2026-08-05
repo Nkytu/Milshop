@@ -1,8 +1,10 @@
+using Milshop.Core.Services.Interface;
+using Milshop.Db.Model;
 using Milshop.Db.Repository.Interface;
 
-namespace Milshop.Core.UseCase.ProdutoImagem;
+namespace Milshop.Core.UseCase;
 
-public class AdicionarProdutoImagemUseCase
+public class AdicionarProdutoImagemUseCase : IAdicionarProdutoImagemUseCase
 {
     private readonly IProdutoImagemRepository _produtoImagemRepository;
 
@@ -11,16 +13,16 @@ public class AdicionarProdutoImagemUseCase
         _produtoImagemRepository = produtoImagemRepository;
     }
 
-    public async Task<Milshop.Db.Model.ProdutoImagem> ExecuteAsync(byte[] dados, string contentType)
+    public async Task<ProdutoImagem> ExecutarAsync(byte[] dados, string contentType)
     {
-        var imagem = new Milshop.Db.Model.ProdutoImagem
+        var imagem = new ProdutoImagem
         {
             Dados = dados,
             ContentType = contentType,
             Ativo = true
         };
 
-        await _produtoImagemRepository.AddAsync(imagem);
+        await _produtoImagemRepository.AdicionarAsync(imagem);
         return imagem;
     }
 }

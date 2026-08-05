@@ -1,10 +1,11 @@
 using Milshop.Core.Converters;
-using Milshop.Core.Dto.Produto;
+using Milshop.Core.Dto;
+using Milshop.Core.Services.Interface;
 using Milshop.Db.Repository.Interface;
 
-namespace Milshop.Core.UseCase.Produto;
+namespace Milshop.Core.UseCase;
 
-public class ObterDestaquesProdutoUseCase
+public class ObterDestaquesProdutoUseCase : IObterDestaquesProdutoUseCase
 {
     private readonly IProdutoRepository _produtoRepository;
 
@@ -13,9 +14,9 @@ public class ObterDestaquesProdutoUseCase
         _produtoRepository = produtoRepository;
     }
 
-    public async Task<List<ProdutoDto>> ExecuteAsync()
+    public async Task<List<ProdutoDto>> ExecutarAsync()
     {
-        var produtos = await _produtoRepository.GetDestaquesAsync();
+        var produtos = await _produtoRepository.ObterDestaquesAsync();
         return ProdutoConverter.ToDto(produtos).ToList();
     }
 }

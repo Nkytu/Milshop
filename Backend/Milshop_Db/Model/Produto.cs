@@ -1,7 +1,9 @@
+using System.ComponentModel.DataAnnotations.Schema;
 using Milshop.Db.Model.Interface;
 
 namespace Milshop.Db.Model;
 
+[Table("tb_produtos")]
 public class Produto : ISoftDelete
 {
     public Guid Id { get; set; } = Guid.NewGuid();
@@ -13,7 +15,7 @@ public class Produto : ISoftDelete
     public string Cidade { get; set; } = string.Empty;
     public string Tipo { get; set; } = string.Empty;
     public DateTime CriadoEm { get; set; } = DateTime.UtcNow;
-    public string? UsuarioId { get; set; }
+    public int? UsuarioId { get; set; }
     public Usuario? Usuario { get; set; }
     public bool Destaque { get; set; } = false;
     public int Visualizacoes { get; set; } = 0;

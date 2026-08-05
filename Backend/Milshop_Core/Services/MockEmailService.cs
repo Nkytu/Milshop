@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Milshop.Core.Services.Interface;
 
-namespace Milshop.Api.Services;
+namespace Milshop.Core.Services;
 
 public class MockEmailService : IEmailService
 {

@@ -74,7 +74,7 @@ export async function apiExcluirConta(): Promise<void> {
 }
 
 export interface UsuarioUpdateRequest {
-  nomeUsuario: string
+  nome: string
   cpf: string
   dataNascimento: string
   sexo: string

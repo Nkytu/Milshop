@@ -1,50 +1,52 @@
-using Milshop.Core.Dto.Produto;
+using Milshop.Core.Dto;
 using Milshop.Db.Model;
 
 namespace Milshop.Core.Converters;
 
 public static class ProdutoConverter
 {
-    public static Produto ToEntity(CreateProdutoRequest request, string usuarioId) => new()
+    public static Produto ToEntity(CriarProdutoDto dto, int usuarioId) => new()
     {
-        Nome = request.Nome,
-        Descricao = request.Descricao,
-        Preco = request.Preco,
-        Estoque = request.Estoque,
-        Categoria = request.Categoria ?? string.Empty,
-        Cidade = request.Cidade ?? string.Empty,
-        Tipo = request.Tipo ?? string.Empty,
+        Nome = dto.Nome,
+        Descricao = dto.Descricao,
+        Preco = dto.Preco,
+        Estoque = dto.Estoque,
+        Categoria = dto.Categoria ?? string.Empty,
+        Cidade = dto.Cidade ?? string.Empty,
+        Tipo = dto.Tipo ?? string.Empty,
         UsuarioId = usuarioId,
-        Imagens = request.Imagens,
+        Imagens = dto.Imagens,
         Ativo = true
     };
 
-    public static void ApplyUpdate(Produto entity, CreateProdutoRequest request)
+    public static void ApplyUpdate(Produto entity, CriarProdutoDto dto)
     {
-        entity.Nome = request.Nome;
-        entity.Descricao = request.Descricao;
-        entity.Preco = request.Preco;
-        entity.Estoque = request.Estoque;
-        entity.Categoria = request.Categoria ?? string.Empty;
-        entity.Cidade = request.Cidade ?? string.Empty;
-        entity.Tipo = request.Tipo ?? string.Empty;
-        entity.Imagens = request.Imagens;
+        entity.Nome = dto.Nome;
+        entity.Descricao = dto.Descricao;
+        entity.Preco = dto.Preco;
+        entity.Estoque = dto.Estoque;
+        entity.Categoria = dto.Categoria ?? string.Empty;
+        entity.Cidade = dto.Cidade ?? string.Empty;
+        entity.Tipo = dto.Tipo ?? string.Empty;
+        entity.Imagens = dto.Imagens;
     }
 
-    public static ProdutoDto ToDto(Produto entity) => new(
-        entity.Id,
-        entity.Nome,
-        entity.Descricao,
-        entity.Preco,
-        entity.Estoque,
-        entity.Categoria,
-        entity.Cidade,
-        entity.Tipo,
-        entity.Destaque,
-        entity.Imagens,
-        entity.UsuarioId,
-        entity.CriadoEm,
-        entity.Usuario is null ? null : UsuarioConverter.ToDto(entity.Usuario));
+    public static ProdutoDto ToDto(Produto entity) => new()
+    {
+        Id = entity.Id,
+        Nome = entity.Nome,
+        Descricao = entity.Descricao,
+        Preco = entity.Preco,
+        Estoque = entity.Estoque,
+        Categoria = entity.Categoria,
+        Cidade = entity.Cidade,
+        Tipo = entity.Tipo,
+        Destaque = entity.Destaque,
+        Imagens = entity.Imagens,
+        UsuarioId = entity.UsuarioId,
+        CriadoEm = entity.CriadoEm,
+        Usuario = entity.Usuario is null ? null : UsuarioConverter.ToDto(entity.Usuario)
+    };
 
     public static IEnumerable<ProdutoDto> ToDto(IEnumerable<Produto> entities) =>
         entities.Select(ToDto);

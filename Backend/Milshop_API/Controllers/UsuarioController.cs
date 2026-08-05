@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Milshop.Api.Extensions;
-using Milshop.Core.Dto.Usuario;
-using Milshop.Core.UseCase.Usuario;
+using Milshop.Core.Dto;
+using Milshop.Core.Services.Interface;
 
 namespace Milshop.Api.Controllers;
 
@@ -11,30 +11,24 @@ namespace Milshop.Api.Controllers;
 [Authorize]
 public class UsuarioController : ControllerBase
 {
-    private readonly ObterPerfilUsuarioUseCase _obterPerfil;
-    private readonly AtualizarPerfilUsuarioUseCase _atualizarPerfil;
-    private readonly ObterTodosUsuarioUseCase _obterTodos;
-    private readonly ObterPorIdUsuarioUseCase _obterPorId;
-    private readonly RemoveUsuarioUseCase _remover;
+    private readonly IInformaPerfilUsuarioUseCase _informaPerfil;
+    private readonly IAtualizarPerfilUsuarioUseCase _atualizarPerfil;
+    private readonly IRemoveUsuarioUseCase _remover;
 
     public UsuarioController(
-        ObterPerfilUsuarioUseCase obterPerfil,
-        AtualizarPerfilUsuarioUseCase atualizarPerfil,
-        ObterTodosUsuarioUseCase obterTodos,
-        ObterPorIdUsuarioUseCase obterPorId,
-        RemoveUsuarioUseCase remover)
+        IInformaPerfilUsuarioUseCase informaPerfil,
+        IAtualizarPerfilUsuarioUseCase atualizarPerfil,
+        IRemoveUsuarioUseCase remover)
     {
-        _obterPerfil = obterPerfil;
+        _informaPerfil = informaPerfil;
         _atualizarPerfil = atualizarPerfil;
-        _obterTodos = obterTodos;
-        _obterPorId = obterPorId;
         _remover = remover;
     }
 
     [HttpGet("me")]
     public async Task<ActionResult<UsuarioDto>> GetProfile()
     {
-        string usuarioId;
+        int usuarioId;
         try
         {
             usuarioId = User.GetUsuarioId();
@@ -46,7 +40,7 @@ public class UsuarioController : ControllerBase
 
         try
         {
-            var result = await _obterPerfil.ExecuteAsync(usuarioId);
+            var result = await _informaPerfil.ExecutarAsync(usuarioId);
             return Ok(result);
         }
         catch (KeyNotFoundException)
@@ -56,9 +50,9 @@ public class UsuarioController : ControllerBase
     }
 
     [HttpPut("me")]
-    public async Task<ActionResult<UsuarioDto>> UpdateProfile([FromBody] UsuarioUpdateRequest request)
+    public async Task<ActionResult<UsuarioDto>> UpdateProfile([FromBody] CadastrarUsuarioDto dto)
     {
-        string usuarioId;
+        int usuarioId;
         try
         {
             usuarioId = User.GetUsuarioId();
@@ -70,7 +64,7 @@ public class UsuarioController : ControllerBase
 
         try
         {
-            var result = await _atualizarPerfil.ExecuteAsync(usuarioId, request);
+            var result = await _atualizarPerfil.ExecutarAsync(usuarioId, dto);
             return Ok(result);
         }
         catch (KeyNotFoundException)
@@ -83,30 +77,10 @@ public class UsuarioController : ControllerBase
         }
     }
 
-    [HttpGet]
-    public async Task<ActionResult<List<UsuarioDto>>> GetAll()
-    {
-        return Ok(await _obterTodos.ExecuteAsync());
-    }
-
-    [HttpGet("{id}")]
-    public async Task<ActionResult<UsuarioDto>> GetById(string id)
-    {
-        try
-        {
-            var result = await _obterPorId.ExecuteAsync(id);
-            return Ok(result);
-        }
-        catch (KeyNotFoundException)
-        {
-            return NotFound();
-        }
-    }
-
     [HttpDelete("me")]
     public async Task<ActionResult> DeleteAccount()
     {
-        string usuarioId;
+        int usuarioId;
         try
         {
             usuarioId = User.GetUsuarioId();
@@ -116,7 +90,7 @@ public class UsuarioController : ControllerBase
             return Unauthorized();
         }
 
-        var removido = await _remover.ExecuteAsync(usuarioId);
+        var removido = await _remover.ExecutarAsync(usuarioId);
         if (!removido) return NotFound();
 
         return NoContent();

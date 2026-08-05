@@ -1,17 +1,13 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using Milshop.Api.Services;
+using Milshop.Core.Services;
 using Milshop.Core.Services.Interface;
-using Milshop.Core.UseCase.Auth;
-using Milshop.Core.UseCase.Favorito;
-using Milshop.Core.UseCase.Produto;
-using Milshop.Core.UseCase.ProdutoImagem;
-using Milshop.Core.UseCase.Usuario;
+using Milshop.Core.UseCase;
 using Milshop.Db.Model;
 using Milshop.Db.Repository;
 using Milshop.Db.Repository.Interface;
@@ -69,37 +65,36 @@ builder.Services.AddSingleton<ITokenService, TokenService>();
 builder.Services.AddScoped<IEmailService, MockEmailService>();
 builder.Services.AddScoped<IJwtService, JwtService>();
 
+builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 builder.Services.AddScoped<IProdutoRepository, ProdutoRepository>();
 builder.Services.AddScoped<IFavoritoRepository, FavoritoRepository>();
 builder.Services.AddScoped<IProdutoImagemRepository, ProdutoImagemRepository>();
 
-builder.Services.AddScoped<RegisterUseCase>();
-builder.Services.AddScoped<SendTokenUseCase>();
-builder.Services.AddScoped<LoginWithTokenUseCase>();
+builder.Services.AddScoped<IEnviaTokenUseCase, EnviaTokenUseCase>();
+builder.Services.AddScoped<ILoginComTokenUseCase, LoginComTokenUseCase>();
 
-builder.Services.AddScoped<ObterTodosProdutoUseCase>();
-builder.Services.AddScoped<ObterDestaquesProdutoUseCase>();
-builder.Services.AddScoped<AtualizarDestaquesUseCase>();
-builder.Services.AddScoped<ObterFiltrosProdutoUseCase>();
-builder.Services.AddScoped<ObterPorIdProdutoUseCase>();
-builder.Services.AddScoped<ObterMeusProdutoUseCase>();
-builder.Services.AddScoped<AdicionarProdutoUseCase>();
-builder.Services.AddScoped<AtualizarProdutoUseCase>();
-builder.Services.AddScoped<ExcluirProdutoUseCase>();
+builder.Services.AddScoped<ICadastrarUsuarioUseCase, CadastrarUsuarioUseCase>();
+builder.Services.AddScoped<IInformaPerfilUsuarioUseCase, InformaPerfilUsuarioUseCase>();
+builder.Services.AddScoped<IAtualizarPerfilUsuarioUseCase, AtualizarPerfilUsuarioUseCase>();
+builder.Services.AddScoped<IRemoveUsuarioUseCase, RemoveUsuarioUseCase>();
 
-builder.Services.AddScoped<ObterFavoritosUseCase>();
-builder.Services.AddScoped<VerificarFavoritoUseCase>();
-builder.Services.AddScoped<AdicionarFavoritoUseCase>();
-builder.Services.AddScoped<RemoverFavoritoUseCase>();
+builder.Services.AddScoped<IObterTodosProdutoUseCase, ObterTodosProdutoUseCase>();
+builder.Services.AddScoped<IObterDestaquesProdutoUseCase, ObterDestaquesProdutoUseCase>();
+builder.Services.AddScoped<IAtualizarDestaquesUseCase, AtualizarDestaquesUseCase>();
+builder.Services.AddScoped<IObterFiltrosProdutoUseCase, ObterFiltrosProdutoUseCase>();
+builder.Services.AddScoped<IObterPorIdProdutoUseCase, ObterPorIdProdutoUseCase>();
+builder.Services.AddScoped<IObterMeusProdutoUseCase, ObterMeusProdutoUseCase>();
+builder.Services.AddScoped<IAdicionarProdutoUseCase, AdicionarProdutoUseCase>();
+builder.Services.AddScoped<IAtualizarProdutoUseCase, AtualizarProdutoUseCase>();
+builder.Services.AddScoped<IExcluirProdutoUseCase, ExcluirProdutoUseCase>();
 
-builder.Services.AddScoped<ObterPerfilUsuarioUseCase>();
-builder.Services.AddScoped<AtualizarPerfilUsuarioUseCase>();
-builder.Services.AddScoped<ObterTodosUsuarioUseCase>();
-builder.Services.AddScoped<ObterPorIdUsuarioUseCase>();
-builder.Services.AddScoped<RemoveUsuarioUseCase>();
+builder.Services.AddScoped<IObterFavoritosUseCase, ObterFavoritosUseCase>();
+builder.Services.AddScoped<IVerificarFavoritoUseCase, VerificarFavoritoUseCase>();
+builder.Services.AddScoped<IAdicionarFavoritoUseCase, AdicionarFavoritoUseCase>();
+builder.Services.AddScoped<IRemoverFavoritoUseCase, RemoverFavoritoUseCase>();
 
-builder.Services.AddScoped<AdicionarProdutoImagemUseCase>();
-builder.Services.AddScoped<ObterProdutoImagemUseCase>();
+builder.Services.AddScoped<IAdicionarProdutoImagemUseCase, AdicionarProdutoImagemUseCase>();
+builder.Services.AddScoped<IObterProdutoImagemUseCase, ObterProdutoImagemUseCase>();
 
 builder.Services.AddHostedService<DestaqueJobHostedService>();
 
@@ -112,10 +107,6 @@ builder.Services.AddCors(options =>
               .AllowAnyMethod();
     });
 });
-
-builder.Services.AddIdentity<Usuario, IdentityRole>()
-.AddEntityFrameworkStores<MilshopDbContext>()
-.AddDefaultTokenProviders();
 
 builder.Services.AddAuthentication(options =>
 {

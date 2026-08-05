@@ -16,29 +16,29 @@ public class Repository<T> : IRepository<T> where T : class, ISoftDelete
         _dbSet = _context.Set<T>();
     }
 
-    public virtual async Task<T?> GetByIdAsync(Guid id)
+    public virtual async Task<T?> ObterPorIdAsync(Guid id)
     {
         return await _dbSet.FindAsync(id);
     }
 
-    public virtual async Task<IEnumerable<T>> GetAllAsync()
+    public virtual async Task<IEnumerable<T>> ObterTodosAsync()
     {
         return await _dbSet.ToListAsync();
     }
 
-    public virtual async Task AddAsync(T entity)
+    public virtual async Task AdicionarAsync(T entity)
     {
         await _dbSet.AddAsync(entity);
         await _context.SaveChangesAsync();
     }
 
-    public virtual async Task UpdateAsync(T entity)
+    public virtual async Task AtualizarAsync(T entity)
     {
         _dbSet.Update(entity);
         await _context.SaveChangesAsync();
     }
 
-    public virtual async Task DeleteAsync(Guid id)
+    public virtual async Task ExcluirAsync(Guid id)
     {
         var entity = await _dbSet.FindAsync(id);
         if (entity is not null)
@@ -48,7 +48,7 @@ public class Repository<T> : IRepository<T> where T : class, ISoftDelete
         }
     }
 
-    public virtual async Task SoftDeleteAsync(Guid id)
+    public virtual async Task ExcluirLogicoAsync(Guid id)
     {
         var entity = await _dbSet.FindAsync(id);
         if (entity is not null)

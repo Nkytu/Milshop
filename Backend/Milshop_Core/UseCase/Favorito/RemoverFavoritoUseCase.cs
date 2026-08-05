@@ -1,8 +1,9 @@
+using Milshop.Core.Services.Interface;
 using Milshop.Db.Repository.Interface;
 
-namespace Milshop.Core.UseCase.Favorito;
+namespace Milshop.Core.UseCase;
 
-public class RemoverFavoritoUseCase
+public class RemoverFavoritoUseCase : IRemoverFavoritoUseCase
 {
     private readonly IFavoritoRepository _favoritoRepository;
 
@@ -11,11 +12,11 @@ public class RemoverFavoritoUseCase
         _favoritoRepository = favoritoRepository;
     }
 
-    public async Task ExecuteAsync(string usuarioId, Guid produtoId)
+    public async Task ExecutarAsync(int usuarioId, Guid produtoId)
     {
-        var favorito = await _favoritoRepository.GetByUsuarioAndProdutoAsync(usuarioId, produtoId);
+        var favorito = await _favoritoRepository.ObterPorUsuarioEProdutoAsync(usuarioId, produtoId);
         if (favorito == null) return;
 
-        await _favoritoRepository.SoftDeleteAsync(favorito.Id);
+        await _favoritoRepository.ExcluirLogicoAsync(favorito.Id);
     }
 }

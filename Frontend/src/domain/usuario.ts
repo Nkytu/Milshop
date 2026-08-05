@@ -1,7 +1,7 @@
 export interface Usuario {
-  id: string
+  id: number
   email: string
-  nomeUsuario: string
+  nome: string
   cpf: string
   dataNascimento: string
   sexo: string

@@ -13,7 +13,7 @@ public class ProdutoRepository : Repository<Produto>, IProdutoRepository
         _context = context;
     }
 
-    public async Task<(IEnumerable<Produto> Items, int Total)> GetPagedAsync(
+    public async Task<(IEnumerable<Produto> Items, int Total)> ObterPaginadoAsync(
         string? pesquisa, string? categoria, string? cidade, string? tipo,
         decimal? valorMin, decimal? valorMax, int page, int pageSize)
     {
@@ -28,7 +28,7 @@ public class ProdutoRepository : Repository<Produto>, IProdutoRepository
         return (items, total);
     }
 
-    public async Task<List<Produto>> GetDestaquesAsync()
+    public async Task<List<Produto>> ObterDestaquesAsync()
     {
         return await _context.Produtos
             .Where(p => p.Ativo && p.Destaque)
@@ -56,7 +56,7 @@ public class ProdutoRepository : Repository<Produto>, IProdutoRepository
         await _context.SaveChangesAsync();
     }
 
-    public async Task<(List<string> Categorias, List<string> Tipos)> GetFilterValuesAsync()
+    public async Task<(List<string> Categorias, List<string> Tipos)> ObterValoresFiltroAsync()
     {
         var categorias = await _context.Produtos
             .Where(p => p.Ativo && p.Categoria != null && p.Categoria != string.Empty)
@@ -75,14 +75,14 @@ public class ProdutoRepository : Repository<Produto>, IProdutoRepository
         return (categorias, tipos);
     }
 
-    public async Task<List<Produto>> GetByUsuarioIdAsync(string usuarioId)
+    public async Task<List<Produto>> ObterPorUsuarioIdAsync(int usuarioId)
     {
         return await _context.Produtos
             .Where(p => p.UsuarioId == usuarioId && p.Ativo)
             .ToListAsync();
     }
 
-    public async Task DeleteByUsuarioIdAsync(string usuarioId)
+    public async Task ExcluirPorUsuarioIdAsync(int usuarioId)
     {
         var produtos = await _context.Produtos
             .Where(p => p.UsuarioId == usuarioId)
@@ -99,7 +99,7 @@ public class ProdutoRepository : Repository<Produto>, IProdutoRepository
         await _context.SaveChangesAsync();
     }
 
-    public override async Task<Produto?> GetByIdAsync(Guid id)
+    public override async Task<Produto?> ObterPorIdAsync(Guid id)
     {
         var produto = await _context.Produtos
             .Where(p => p.Ativo)

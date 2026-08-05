@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Milshop.Core.UseCase.ProdutoImagem;
+using Milshop.Core.Services.Interface;
 
 namespace Milshop.Api.Controllers;
 
@@ -8,14 +8,14 @@ namespace Milshop.Api.Controllers;
 [Route("api/[controller]")]
 public class UploadController : ControllerBase
 {
-    private readonly AdicionarProdutoImagemUseCase _adicionar;
-    private readonly ObterProdutoImagemUseCase _obter;
+    private readonly IAdicionarProdutoImagemUseCase _adicionar;
+    private readonly IObterProdutoImagemUseCase _obter;
 
     private static readonly string[] ContentTypes = ["image/jpeg", "image/png", "image/webp"];
     private static readonly string[] Extensions = [".jpg", ".jpeg", ".png", ".webp"];
     private const long MaxSize = 5 * 1024 * 1024;
 
-    public UploadController(AdicionarProdutoImagemUseCase adicionar, ObterProdutoImagemUseCase obter)
+    public UploadController(IAdicionarProdutoImagemUseCase adicionar, IObterProdutoImagemUseCase obter)
     {
         _adicionar = adicionar;
         _obter = obter;
@@ -42,7 +42,7 @@ public class UploadController : ControllerBase
             using var memoryStream = new MemoryStream();
             await file.CopyToAsync(memoryStream);
 
-            var imagem = await _adicionar.ExecuteAsync(memoryStream.ToArray(), file.ContentType);
+            var imagem = await _adicionar.ExecutarAsync(memoryStream.ToArray(), file.ContentType);
             ids.Add(imagem.Id.ToString());
         }
 
@@ -52,7 +52,7 @@ public class UploadController : ControllerBase
     [HttpGet("{id:guid}")]
     public async Task<ActionResult> Get(Guid id)
     {
-        var imagem = await _obter.ExecuteAsync(id);
+        var imagem = await _obter.ExecutarAsync(id);
         if (imagem == null) return NotFound();
 
         return File(imagem.Dados, imagem.ContentType);

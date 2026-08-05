@@ -1,32 +1,27 @@
-using Microsoft.AspNetCore.Identity;
 using Milshop.Core.Converters;
-using Milshop.Core.Dto.Usuario;
+using Milshop.Core.Dto;
+using Milshop.Core.Services.Interface;
+using Milshop.Db.Repository.Interface;
 
-namespace Milshop.Core.UseCase.Usuario;
+namespace Milshop.Core.UseCase;
 
-public class AtualizarPerfilUsuarioUseCase
+public class AtualizarPerfilUsuarioUseCase : IAtualizarPerfilUsuarioUseCase
 {
-    private readonly UserManager<Milshop.Db.Model.Usuario> _userManager;
+    private readonly IUsuarioRepository _usuarioRepository;
 
-    public AtualizarPerfilUsuarioUseCase(UserManager<Milshop.Db.Model.Usuario> userManager)
+    public AtualizarPerfilUsuarioUseCase(IUsuarioRepository usuarioRepository)
     {
-        _userManager = userManager;
+        _usuarioRepository = usuarioRepository;
     }
 
-    public async Task<UsuarioDto> ExecuteAsync(string usuarioId, UsuarioUpdateRequest request)
+    public async Task<UsuarioDto> ExecutarAsync(int id, CadastrarUsuarioDto dto)
     {
-        var usuario = await _userManager.FindByIdAsync(usuarioId);
+        var usuario = await _usuarioRepository.ObterPorIdAsync(id);
         if (usuario == null)
-            throw new KeyNotFoundException("Usuário não encontrado");
+            throw new KeyNotFoundException("Usuário não encontrado.");
 
-        UsuarioConverter.ApplyUpdate(usuario, request);
-
-        var result = await _userManager.UpdateAsync(usuario);
-        if (!result.Succeeded)
-        {
-            var errors = string.Join("; ", result.Errors.Select(e => e.Description));
-            throw new InvalidOperationException(errors);
-        }
+        UsuarioConverter.ApplyUpdate(usuario, dto);
+        await _usuarioRepository.AtualizarAsync(usuario);
 
         return UsuarioConverter.ToDto(usuario);
     }

@@ -1,32 +1,30 @@
-using Microsoft.AspNetCore.Identity;
+using Milshop.Core.Services.Interface;
 using Milshop.Db.Repository.Interface;
 
-namespace Milshop.Core.UseCase.Usuario;
+namespace Milshop.Core.UseCase;
 
-public class RemoveUsuarioUseCase
+public class RemoveUsuarioUseCase : IRemoveUsuarioUseCase
 {
-    private readonly UserManager<Milshop.Db.Model.Usuario> _userManager;
+    private readonly IUsuarioRepository _usuarioRepository;
     private readonly IProdutoRepository _produtoRepository;
 
-    public RemoveUsuarioUseCase(
-        UserManager<Milshop.Db.Model.Usuario> userManager,
-        IProdutoRepository produtoRepository)
+    public RemoveUsuarioUseCase(IUsuarioRepository usuarioRepository, IProdutoRepository produtoRepository)
     {
-        _userManager = userManager;
+        _usuarioRepository = usuarioRepository;
         _produtoRepository = produtoRepository;
     }
 
-    public async Task<bool> ExecuteAsync(string id)
+    public async Task<bool> ExecutarAsync(int id)
     {
-        var usuario = await _userManager.FindByIdAsync(id);
+        var usuario = await _usuarioRepository.ObterPorIdAsync(id);
         if (usuario == null)
         {
             return false;
         }
 
-        await _produtoRepository.DeleteByUsuarioIdAsync(id);
+        await _produtoRepository.ExcluirPorUsuarioIdAsync(id);
+        await _usuarioRepository.ExcluirAsync(id);
 
-        var result = await _userManager.DeleteAsync(usuario);
-        return result.Succeeded;
+        return true;
     }
 }

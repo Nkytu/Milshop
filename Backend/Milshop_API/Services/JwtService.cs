@@ -1,7 +1,6 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 using Milshop.Core.Services.Interface;
 using Milshop.Db.Model;
@@ -11,25 +10,20 @@ namespace Milshop.Api.Services;
 public class JwtService : IJwtService
 {
     private readonly JwtSettings _settings;
-    private readonly UserManager<Usuario> _userManager;
 
-    public JwtService(JwtSettings settings, UserManager<Usuario> userManager)
+    public JwtService(JwtSettings settings)
     {
         _settings = settings;
-        _userManager = userManager;
     }
 
-    public async Task<string> GenerateTokenAsync(Usuario usuario)
+    public Task<string> GenerateTokenAsync(Usuario usuario)
     {
         var claims = new List<Claim>
         {
-            new(ClaimTypes.NameIdentifier, usuario.Id),
-            new(ClaimTypes.Email, usuario.Email!),
-            new(ClaimTypes.Name, usuario.NomeUsuario)
+            new(ClaimTypes.NameIdentifier, usuario.Id.ToString()),
+            new(ClaimTypes.Email, usuario.Email),
+            new(ClaimTypes.Name, usuario.Nome)
         };
-
-        var roles = await _userManager.GetRolesAsync(usuario);
-        claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_settings.Key));
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
@@ -42,6 +36,6 @@ public class JwtService : IJwtService
             signingCredentials: credentials
         );
 
-        return new JwtSecurityTokenHandler().WriteToken(token);
+        return Task.FromResult(new JwtSecurityTokenHandler().WriteToken(token));
     }
 }

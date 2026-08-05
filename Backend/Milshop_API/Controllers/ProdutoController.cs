@@ -1,9 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Milshop.Api.Extensions;
-using Milshop.Core.Dto.Produto;
-using Milshop.Core.Dto.Shared;
-using Milshop.Core.UseCase.Produto;
+using Milshop.Core.Dto;
+using Milshop.Core.Services.Interface;
 
 namespace Milshop.Api.Controllers;
 
@@ -11,24 +10,24 @@ namespace Milshop.Api.Controllers;
 [Route("api/[controller]")]
 public class ProdutoController : ControllerBase
 {
-    private readonly ObterTodosProdutoUseCase _obterTodos;
-    private readonly ObterDestaquesProdutoUseCase _obterDestaques;
-    private readonly ObterFiltrosProdutoUseCase _obterFiltros;
-    private readonly ObterPorIdProdutoUseCase _obterPorId;
-    private readonly ObterMeusProdutoUseCase _obterMeus;
-    private readonly AdicionarProdutoUseCase _adicionar;
-    private readonly AtualizarProdutoUseCase _atualizar;
-    private readonly ExcluirProdutoUseCase _excluir;
+    private readonly IObterTodosProdutoUseCase _obterTodos;
+    private readonly IObterDestaquesProdutoUseCase _obterDestaques;
+    private readonly IObterFiltrosProdutoUseCase _obterFiltros;
+    private readonly IObterPorIdProdutoUseCase _obterPorId;
+    private readonly IObterMeusProdutoUseCase _obterMeus;
+    private readonly IAdicionarProdutoUseCase _adicionar;
+    private readonly IAtualizarProdutoUseCase _atualizar;
+    private readonly IExcluirProdutoUseCase _excluir;
 
     public ProdutoController(
-        ObterTodosProdutoUseCase obterTodos,
-        ObterDestaquesProdutoUseCase obterDestaques,
-        ObterFiltrosProdutoUseCase obterFiltros,
-        ObterPorIdProdutoUseCase obterPorId,
-        ObterMeusProdutoUseCase obterMeus,
-        AdicionarProdutoUseCase adicionar,
-        AtualizarProdutoUseCase atualizar,
-        ExcluirProdutoUseCase excluir)
+        IObterTodosProdutoUseCase obterTodos,
+        IObterDestaquesProdutoUseCase obterDestaques,
+        IObterFiltrosProdutoUseCase obterFiltros,
+        IObterPorIdProdutoUseCase obterPorId,
+        IObterMeusProdutoUseCase obterMeus,
+        IAdicionarProdutoUseCase adicionar,
+        IAtualizarProdutoUseCase atualizar,
+        IExcluirProdutoUseCase excluir)
     {
         _obterTodos = obterTodos;
         _obterDestaques = obterDestaques;
@@ -41,7 +40,7 @@ public class ProdutoController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<PagedResult<ProdutoDto>>> GetAll(
+    public async Task<ActionResult<PaginacaoDto<ProdutoDto>>> GetAll(
         [FromQuery] string? pesquisa,
         [FromQuery] string? categoria,
         [FromQuery] string? cidade,
@@ -51,7 +50,7 @@ public class ProdutoController : ControllerBase
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 10)
     {
-        var result = await _obterTodos.ExecuteAsync(
+        var result = await _obterTodos.ExecutarAsync(
             pesquisa, categoria, cidade, tipo, valorMin, valorMax, page, pageSize);
         return Ok(result);
     }
@@ -59,28 +58,28 @@ public class ProdutoController : ControllerBase
     [HttpGet("destaques")]
     public async Task<ActionResult<List<ProdutoDto>>> GetDestaques()
     {
-        return Ok(await _obterDestaques.ExecuteAsync());
+        return Ok(await _obterDestaques.ExecutarAsync());
     }
 
     [HttpGet("filtros")]
-    public async Task<ActionResult<FilterValuesResponse>> GetFilterValues()
+    public async Task<ActionResult<FiltroPesquisarDto>> GetFilterValues()
     {
-        return Ok(await _obterFiltros.ExecuteAsync());
+        return Ok(await _obterFiltros.ExecutarAsync());
     }
 
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<ProdutoDto>> GetById(Guid id)
     {
-        var produto = await _obterPorId.ExecuteAsync(id);
+        var produto = await _obterPorId.ExecutarAsync(id);
         if (produto == null) return NotFound();
         return Ok(produto);
     }
 
     [HttpPost]
     [Authorize]
-    public async Task<ActionResult<ProdutoDto>> Create([FromBody] CreateProdutoRequest request)
+    public async Task<ActionResult<ProdutoDto>> Create([FromBody] CriarProdutoDto dto)
     {
-        string usuarioId;
+        int usuarioId;
         try
         {
             usuarioId = User.GetUsuarioId();
@@ -92,7 +91,7 @@ public class ProdutoController : ControllerBase
 
         try
         {
-            var produto = await _adicionar.ExecuteAsync(request, usuarioId);
+            var produto = await _adicionar.ExecutarAsync(dto, usuarioId);
             return CreatedAtAction(nameof(GetById), new { id = produto.Id }, produto);
         }
         catch (ArgumentException ex)
@@ -105,7 +104,7 @@ public class ProdutoController : ControllerBase
     [Authorize]
     public async Task<ActionResult<List<ProdutoDto>>> GetMeus()
     {
-        string usuarioId;
+        int usuarioId;
         try
         {
             usuarioId = User.GetUsuarioId();
@@ -115,14 +114,14 @@ public class ProdutoController : ControllerBase
             return Unauthorized();
         }
 
-        return Ok(await _obterMeus.ExecuteAsync(usuarioId));
+        return Ok(await _obterMeus.ExecutarAsync(usuarioId));
     }
 
     [HttpPut("{id:guid}")]
     [Authorize]
-    public async Task<ActionResult<ProdutoDto>> Update(Guid id, [FromBody] CreateProdutoRequest request)
+    public async Task<ActionResult<ProdutoDto>> Update(Guid id, [FromBody] CriarProdutoDto dto)
     {
-        string usuarioId;
+        int usuarioId;
         try
         {
             usuarioId = User.GetUsuarioId();
@@ -134,7 +133,7 @@ public class ProdutoController : ControllerBase
 
         try
         {
-            var produto = await _atualizar.ExecuteAsync(id, request, usuarioId);
+            var produto = await _atualizar.ExecutarAsync(id, dto, usuarioId);
             return Ok(produto);
         }
         catch (KeyNotFoundException)
@@ -151,7 +150,7 @@ public class ProdutoController : ControllerBase
     [Authorize]
     public async Task<ActionResult> Delete(Guid id)
     {
-        string usuarioId;
+        int usuarioId;
         try
         {
             usuarioId = User.GetUsuarioId();
@@ -163,7 +162,7 @@ public class ProdutoController : ControllerBase
 
         try
         {
-            await _excluir.ExecuteAsync(id, usuarioId);
+            await _excluir.ExecutarAsync(id, usuarioId);
             return NoContent();
         }
         catch (KeyNotFoundException)

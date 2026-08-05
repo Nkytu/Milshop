@@ -4,11 +4,14 @@ namespace Milshop.Api.Extensions;
 
 public static class ClaimsPrincipalExtensions
 {
-    public static string GetUsuarioId(this ClaimsPrincipal principal)
+    public static int GetUsuarioId(this ClaimsPrincipal principal)
     {
         var claim = principal.FindFirst(ClaimTypes.NameIdentifier)
             ?? throw new InvalidOperationException("Token não contém o identificador do usuário.");
 
-        return claim.Value;
+        if (!int.TryParse(claim.Value, out var id))
+            throw new InvalidOperationException("Identificador do usuário inválido.");
+
+        return id;
     }
 }

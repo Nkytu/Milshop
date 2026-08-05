@@ -2,7 +2,7 @@ using Milshop.Db.Model;
 
 namespace Milshop.Core.Biz;
 
-public class AdicionarUsuarioBiz
+public class CadastrarUsuarioBiz
 {
     private Usuario _entity = null!;
 
@@ -13,7 +13,7 @@ public class AdicionarUsuarioBiz
     }
 
     public bool NomeNotNull() =>
-        !string.IsNullOrWhiteSpace(_entity.NomeUsuario);
+        !string.IsNullOrWhiteSpace(_entity.Nome);
 
     public bool EmailNotNull() =>
         !string.IsNullOrWhiteSpace(_entity.Email);

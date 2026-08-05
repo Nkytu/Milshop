@@ -65,7 +65,7 @@ export default function HomePage() {
 
   useEffect(() => { carregar(filters, page) }, [filters, page, carregar])
   useEffect(() => { carregarFavoritos() }, [carregarFavoritos])
-  useEffect(() => { if (!filters) carregarDestaques() }, [filters, carregarDestaques])
+  useEffect(() => { carregarDestaques() }, [carregarDestaques])
 
   function handlePageChange(newPage: number) {
     setPage(newPage)
@@ -92,7 +92,7 @@ export default function HomePage() {
       <main className="container">
         <Sidebar onFilter={(f) => { setFilters(f); setPage(1) }} />
         <section className="content" id="produtos">
-          {!filters && destaques.length > 0 && (
+          {destaques.length > 0 && (
             <section className="destaque-box">
               <h2 className="section-title">Produtos em Destaque</h2>
               <div className="product-grid">

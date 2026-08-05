@@ -133,7 +133,7 @@ export default function ProdutoPage() {
             {produto.usuario && (
               <div className="produto-seller">
                 <h3>Vendedor</h3>
-                <p className="seller-name">{produto.usuario.nomeUsuario || produto.usuario.email}</p>
+                <p className="seller-name">{produto.usuario.nome || produto.usuario.email}</p>
                 <p className="seller-contact">Email: {produto.usuario.email}</p>
                 {produto.usuario.telefone && <p className="seller-contact">Tel: {produto.usuario.telefone}</p>}
               </div>

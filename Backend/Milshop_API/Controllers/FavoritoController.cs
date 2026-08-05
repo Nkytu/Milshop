@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Milshop.Api.Extensions;
-using Milshop.Core.Dto.Produto;
-using Milshop.Core.UseCase.Favorito;
+using Milshop.Core.Dto;
+using Milshop.Core.Services.Interface;
 
 namespace Milshop.Api.Controllers;
 
@@ -10,16 +10,16 @@ namespace Milshop.Api.Controllers;
 [Route("api/[controller]")]
 public class FavoritoController : ControllerBase
 {
-    private readonly ObterFavoritosUseCase _obterFavoritos;
-    private readonly VerificarFavoritoUseCase _verificar;
-    private readonly AdicionarFavoritoUseCase _adicionar;
-    private readonly RemoverFavoritoUseCase _remover;
+    private readonly IObterFavoritosUseCase _obterFavoritos;
+    private readonly IVerificarFavoritoUseCase _verificar;
+    private readonly IAdicionarFavoritoUseCase _adicionar;
+    private readonly IRemoverFavoritoUseCase _remover;
 
     public FavoritoController(
-        ObterFavoritosUseCase obterFavoritos,
-        VerificarFavoritoUseCase verificar,
-        AdicionarFavoritoUseCase adicionar,
-        RemoverFavoritoUseCase remover)
+        IObterFavoritosUseCase obterFavoritos,
+        IVerificarFavoritoUseCase verificar,
+        IAdicionarFavoritoUseCase adicionar,
+        IRemoverFavoritoUseCase remover)
     {
         _obterFavoritos = obterFavoritos;
         _verificar = verificar;
@@ -31,7 +31,7 @@ public class FavoritoController : ControllerBase
     [Authorize]
     public async Task<ActionResult<List<ProdutoDto>>> GetFavoritos()
     {
-        string usuarioId;
+        int usuarioId;
         try
         {
             usuarioId = User.GetUsuarioId();
@@ -41,14 +41,14 @@ public class FavoritoController : ControllerBase
             return Unauthorized();
         }
 
-        return Ok(await _obterFavoritos.ExecuteAsync(usuarioId));
+        return Ok(await _obterFavoritos.ExecutarAsync(usuarioId));
     }
 
     [HttpGet("{produtoId:guid}")]
     [Authorize]
     public async Task<ActionResult<object>> CheckFavorito(Guid produtoId)
     {
-        string usuarioId;
+        int usuarioId;
         try
         {
             usuarioId = User.GetUsuarioId();
@@ -58,7 +58,7 @@ public class FavoritoController : ControllerBase
             return Unauthorized();
         }
 
-        var favoritado = await _verificar.ExecuteAsync(usuarioId, produtoId);
+        var favoritado = await _verificar.ExecutarAsync(usuarioId, produtoId);
         return new { favoritado };
     }
 
@@ -66,7 +66,7 @@ public class FavoritoController : ControllerBase
     [Authorize]
     public async Task<ActionResult> AddFavorito(Guid produtoId)
     {
-        string usuarioId;
+        int usuarioId;
         try
         {
             usuarioId = User.GetUsuarioId();
@@ -78,7 +78,7 @@ public class FavoritoController : ControllerBase
 
         try
         {
-            await _adicionar.ExecuteAsync(usuarioId, produtoId);
+            await _adicionar.ExecutarAsync(usuarioId, produtoId);
             return Created();
         }
         catch (KeyNotFoundException)
@@ -91,7 +91,7 @@ public class FavoritoController : ControllerBase
     [Authorize]
     public async Task<ActionResult> RemoveFavorito(Guid produtoId)
     {
-        string usuarioId;
+        int usuarioId;
         try
         {
             usuarioId = User.GetUsuarioId();
@@ -101,7 +101,7 @@ public class FavoritoController : ControllerBase
             return Unauthorized();
         }
 
-        await _remover.ExecuteAsync(usuarioId, produtoId);
+        await _remover.ExecutarAsync(usuarioId, produtoId);
         return NoContent();
     }
 }

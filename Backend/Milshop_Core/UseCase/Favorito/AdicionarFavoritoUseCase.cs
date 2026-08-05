@@ -1,8 +1,10 @@
+using Milshop.Core.Services.Interface;
+using Milshop.Db.Model;
 using Milshop.Db.Repository.Interface;
 
-namespace Milshop.Core.UseCase.Favorito;
+namespace Milshop.Core.UseCase;
 
-public class AdicionarFavoritoUseCase
+public class AdicionarFavoritoUseCase : IAdicionarFavoritoUseCase
 {
     private readonly IFavoritoRepository _favoritoRepository;
     private readonly IProdutoRepository _produtoRepository;
@@ -13,22 +15,22 @@ public class AdicionarFavoritoUseCase
         _produtoRepository = produtoRepository;
     }
 
-    public async Task ExecuteAsync(string usuarioId, Guid produtoId)
+    public async Task ExecutarAsync(int usuarioId, Guid produtoId)
     {
-        var produto = await _produtoRepository.GetByIdAsync(produtoId);
+        var produto = await _produtoRepository.ObterPorIdAsync(produtoId);
         if (produto == null)
-            throw new KeyNotFoundException("Produto não encontrado");
+            throw new KeyNotFoundException("Produto não encontrado.");
 
-        var exists = await _favoritoRepository.ExistsAsync(usuarioId, produtoId);
+        var exists = await _favoritoRepository.ExisteAsync(usuarioId, produtoId);
         if (exists) return;
 
-        var favorito = new Milshop.Db.Model.Favorito
+        var favorito = new Favorito
         {
             UsuarioId = usuarioId,
             ProdutoId = produtoId,
             Ativo = true
         };
 
-        await _favoritoRepository.AddAsync(favorito);
+        await _favoritoRepository.AdicionarAsync(favorito);
     }
 }

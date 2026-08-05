@@ -9,11 +9,11 @@ export interface Produto {
   tipo?: string
   destaque?: boolean
   imagens?: string
-  usuarioId?: string
+  usuarioId?: number
   criadoEm?: string
   usuario?: {
-    id: string
-    nomeUsuario: string
+    id: number
+    nome: string
     email: string
     telefone: string
     cpf: string

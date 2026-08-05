@@ -1,8 +1,10 @@
+using Milshop.Core.Services.Interface;
+using Milshop.Db.Model;
 using Milshop.Db.Repository.Interface;
 
-namespace Milshop.Core.UseCase.ProdutoImagem;
+namespace Milshop.Core.UseCase;
 
-public class ObterProdutoImagemUseCase
+public class ObterProdutoImagemUseCase : IObterProdutoImagemUseCase
 {
     private readonly IProdutoImagemRepository _produtoImagemRepository;
 
@@ -11,8 +13,8 @@ public class ObterProdutoImagemUseCase
         _produtoImagemRepository = produtoImagemRepository;
     }
 
-    public async Task<Milshop.Db.Model.ProdutoImagem?> ExecuteAsync(Guid id)
+    public async Task<ProdutoImagem?> ExecutarAsync(Guid id)
     {
-        return await _produtoImagemRepository.GetByIdAsync(id);
+        return await _produtoImagemRepository.ObterPorIdAsync(id);
     }
 }

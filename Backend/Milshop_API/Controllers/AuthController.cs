@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
-using Milshop.Core.Dto.Auth;
-using Milshop.Core.UseCase.Auth;
+using Milshop.Core.Dto;
+using Milshop.Core.Services.Interface;
 
 namespace Milshop.Api.Controllers;
 
@@ -8,29 +8,29 @@ namespace Milshop.Api.Controllers;
 [Route("api/[controller]")]
 public class AuthController : ControllerBase
 {
-    private readonly RegisterUseCase _register;
-    private readonly SendTokenUseCase _sendToken;
-    private readonly LoginWithTokenUseCase _login;
+    private readonly ICadastrarUsuarioUseCase _cadastro;
+    private readonly IEnviaTokenUseCase _enviaToken;
+    private readonly ILoginComTokenUseCase _login;
     private readonly ILogger<AuthController> _logger;
 
     public AuthController(
-        RegisterUseCase register,
-        SendTokenUseCase sendToken,
-        LoginWithTokenUseCase login,
+        ICadastrarUsuarioUseCase cadastro,
+        IEnviaTokenUseCase enviaToken,
+        ILoginComTokenUseCase login,
         ILogger<AuthController> logger)
     {
-        _register = register;
-        _sendToken = sendToken;
+        _cadastro = cadastro;
+        _enviaToken = enviaToken;
         _login = login;
         _logger = logger;
     }
 
     [HttpPost("register")]
-    public async Task<ActionResult<AuthResponse>> Register([FromBody] RegisterRequest request)
+    public async Task<ActionResult<AuthResponseDto>> Register([FromBody] CadastrarUsuarioDto dto)
     {
         try
         {
-            var result = await _register.ExecuteAsync(request);
+            var result = await _cadastro.ExecutarAsync(dto);
             return Ok(result);
         }
         catch (InvalidOperationException ex)
@@ -40,11 +40,11 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("send-token")]
-    public async Task<ActionResult> SendToken([FromBody] SendTokenRequest request)
+    public async Task<ActionResult> SendToken([FromBody] EnviaTokenDto dto)
     {
         try
         {
-            await _sendToken.ExecuteAsync(request);
+            await _enviaToken.ExecutarAsync(dto.Email);
             return Ok(new { message = "Código enviado para o email" });
         }
         catch (InvalidOperationException ex)
@@ -53,17 +53,17 @@ public class AuthController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Falha ao enviar email para {Email}", request.Email);
+            _logger.LogError(ex, "Falha ao enviar email para {Email}", dto.Email);
             return StatusCode(500, new { message = "Erro ao enviar email. Verifique as configurações SMTP." });
         }
     }
 
     [HttpPost("login-with-token")]
-    public async Task<ActionResult<AuthResponse>> LoginWithToken([FromBody] LoginWithTokenRequest request)
+    public async Task<ActionResult<AuthResponseDto>> LoginWithToken([FromBody] LoginComTokenDto dto)
     {
         try
         {
-            var result = await _login.ExecuteAsync(request);
+            var result = await _login.ExecutarAsync(dto);
             return Ok(result);
         }
         catch (InvalidOperationException ex)

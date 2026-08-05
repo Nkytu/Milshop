@@ -1,10 +1,11 @@
 using Milshop.Core.Converters;
-using Milshop.Core.Dto.Produto;
+using Milshop.Core.Dto;
+using Milshop.Core.Services.Interface;
 using Milshop.Db.Repository.Interface;
 
-namespace Milshop.Core.UseCase.Favorito;
+namespace Milshop.Core.UseCase;
 
-public class ObterFavoritosUseCase
+public class ObterFavoritosUseCase : IObterFavoritosUseCase
 {
     private readonly IFavoritoRepository _favoritoRepository;
 
@@ -13,9 +14,9 @@ public class ObterFavoritosUseCase
         _favoritoRepository = favoritoRepository;
     }
 
-    public async Task<List<ProdutoDto>> ExecuteAsync(string usuarioId)
+    public async Task<List<ProdutoDto>> ExecutarAsync(int usuarioId)
     {
-        var favoritos = await _favoritoRepository.GetByUsuarioIdAsync(usuarioId);
+        var favoritos = await _favoritoRepository.ObterPorUsuarioIdAsync(usuarioId);
         return FavoritoConverter.ToProdutoDto(favoritos).ToList();
     }
 }
